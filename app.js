@@ -894,6 +894,9 @@ async function loadCustomerBookings() {
 
     if (data.success && data.bookings && data.bookings.length > 0) {
       container.innerHTML = "";
+      const nowObj = new Date();
+      const todayStr = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}-${String(nowObj.getDate()).padStart(2, '0')}`;
+
       data.bookings.forEach(b => {
         const card = document.createElement("div");
         card.className = "my-booking-card";
@@ -901,6 +904,17 @@ async function loadCustomerBookings() {
         const isConfirmed = b.status === "CONFIRMED";
         const badgeClass = isConfirmed ? "badge-confirmed" : "badge-cancelled";
         const statusText = isConfirmed ? "ยืนยันแล้ว" : (b.status === "CANCELLED" ? "ยกเลิกแล้ว" : b.status);
+        const reschedCount = b.reschedule_count || 0;
+        const canReschedule = isConfirmed && reschedCount < 1 && b.date > todayStr;
+
+        let reschedNoteHtml = "";
+        if (isConfirmed && reschedCount >= 1) {
+          reschedNoteHtml = `<div style="font-size: 11px; color: #64748b; margin-bottom: 8px;">✓ ใช้สิทธิ์เลื่อนนัดครบแล้ว (1/1 ครั้ง)</div>`;
+        } else if (isConfirmed && b.date <= todayStr) {
+          reschedNoteHtml = `<div style="font-size: 11px; color: #b45309; margin-bottom: 8px;">*การเลื่อนนัดด้วยตนเองต้องทำล่วงหน้าอย่างน้อย 1 วัน</div>`;
+        }
+
+        const safeItemJson = encodeURIComponent(JSON.stringify(b));
 
         card.innerHTML = `
           <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
@@ -912,10 +926,18 @@ async function loadCustomerBookings() {
           <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
             📅 ${formatDateThai(b.date)} | ⏰ ${b.start_time} - ${b.end_time} น.
           </div>
+          ${reschedNoteHtml}
           ${isConfirmed ? `
-            <button class="btn btn-secondary" style="width: 100%; font-size: 13px; padding: 8px; color: #c5221f;" onclick="cancelBookingClick('${b.booking_id}')">
-              ยกเลิกการนัดหมาย
-            </button>
+            <div style="display: flex; gap: 8px;">
+              ${canReschedule ? `
+                <button class="btn btn-secondary" style="flex: 1; font-size: 13px; padding: 8px; color: #0369a1; border-color: #bae6fd; background: #f0f9ff; font-weight: 600;" onclick="openRescheduleModal('${safeItemJson}')">
+                  🔄 เลื่อนนัด
+                </button>
+              ` : ''}
+              <button class="btn btn-secondary" style="flex: 1; font-size: 13px; padding: 8px; color: #c5221f;" onclick="cancelBookingClick('${b.booking_id}')">
+                ยกเลิกนัด
+              </button>
+            </div>
           ` : ''}
         `;
         container.appendChild(card);
@@ -990,4 +1012,168 @@ function showLoading(text) {
 
 function hideLoading() {
   document.getElementById("loadingOverlay").style.display = "none";
+}
+
+// ==========================================
+// 10. ระบบเลื่อนนัดด้วยตัวเอง (Reschedule Modal)
+// ==========================================
+let currentReschedBooking = null;
+let reschedSelectedStartTime = "";
+let reschedAvailableSlots = [];
+
+function openRescheduleModal(encodedBooking) {
+  try {
+    currentReschedBooking = JSON.parse(decodeURIComponent(encodedBooking));
+  } catch (e) {
+    return;
+  }
+
+  reschedSelectedStartTime = "";
+  reschedAvailableSlots = [];
+
+  document.getElementById("reschedOldInfo").innerHTML = `
+    <div><b>คิวเดิม (${currentReschedBooking.booking_id}):</b> ${currentReschedBooking.service_name}</div>
+    <div>📅 ${formatDateThai(currentReschedBooking.date)} เวลา ${currentReschedBooking.start_time} - ${currentReschedBooking.end_time} น. (${currentReschedBooking.doctor_name})</div>
+  `;
+
+  const today = new Date();
+  const minDt = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const minDateStr = `${minDt.getFullYear()}-${String(minDt.getMonth() + 1).padStart(2, '0')}-${String(minDt.getDate()).padStart(2, '0')}`;
+
+  const maxDt = new Date();
+  maxDt.setDate(today.getDate() + (CONFIG.MAX_ADVANCE_DAYS || 30));
+  const maxDateStr = `${maxDt.getFullYear()}-${String(maxDt.getMonth() + 1).padStart(2, '0')}-${String(maxDt.getDate()).padStart(2, '0')}`;
+
+  const dateInput = document.getElementById("reschedNewDate");
+  dateInput.min = minDateStr;
+  dateInput.max = maxDateStr;
+  dateInput.value = currentReschedBooking.date >= minDateStr ? currentReschedBooking.date : minDateStr;
+
+  document.getElementById("btnConfirmReschedule").disabled = true;
+  document.getElementById("rescheduleModal").style.display = "flex";
+
+  loadRescheduleSlots();
+}
+
+function closeRescheduleModal() {
+  document.getElementById("rescheduleModal").style.display = "none";
+  currentReschedBooking = null;
+}
+
+async function loadRescheduleSlots() {
+  if (!currentReschedBooking) return;
+  const newDate = document.getElementById("reschedNewDate").value;
+  const grid = document.getElementById("reschedSlotsGrid");
+  const docSelect = document.getElementById("reschedDoctorSelect");
+
+  reschedSelectedStartTime = "";
+  document.getElementById("btnConfirmReschedule").disabled = true;
+  docSelect.innerHTML = `<option value="ANY">✨ ใครก็ได้ (ระบบจัดหมอว่างให้)</option>`;
+
+  if (!newDate) {
+    grid.innerHTML = `<div style="grid-column: span 2; font-size: 12px; color: var(--text-muted); text-align: center; padding: 12px;">กรุณาเลือกวันที่</div>`;
+    return;
+  }
+
+  grid.innerHTML = `<div style="grid-column: span 2; font-size: 12px; color: var(--text-muted); text-align: center; padding: 12px;">กำลังตรวจสอบรอบว่าง...</div>`;
+
+  try {
+    const srvId = currentReschedBooking.service_id || (servicesData[0] ? servicesData[0].service_id : "");
+    const res = await fetch(`${CONFIG.API_URL}?action=get_slots&date=${newDate}&service_id=${srvId}&doctor_id=ANY`);
+    const data = await res.json();
+    reschedAvailableSlots = (data.success && Array.isArray(data.slots)) ? data.slots : [];
+  } catch (e) {
+    reschedAvailableSlots = [];
+  }
+
+  grid.innerHTML = "";
+  const fixedRounds = [
+    { start_time: "09:00", end_time: "10:15" },
+    { start_time: "10:30", end_time: "11:45" },
+    { start_time: "13:00", end_time: "14:15" },
+    { start_time: "14:30", end_time: "15:45" }
+  ];
+
+  fixedRounds.forEach(round => {
+    const match = reschedAvailableSlots.find(s => s.start_time === round.start_time);
+    const docs = match && Array.isArray(match.available_doctors) ? match.available_doctors : [];
+    const isSameAsOld = (newDate === currentReschedBooking.date && round.start_time === currentReschedBooking.start_time);
+    const isAvailable = docs.length > 0 && !isSameAsOld;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "round-slot-card";
+    btn.style.padding = "10px 6px";
+    if (!isAvailable) {
+      btn.classList.add("disabled");
+      btn.disabled = true;
+    } else {
+      btn.onclick = () => selectRescheduleSlot(round.start_time, docs, btn);
+    }
+
+    btn.innerHTML = `
+      <div style="font-size: 13px; font-weight: 700; color: ${isAvailable ? 'var(--primary-dark)' : '#94a3b8'};">${round.start_time} - ${round.end_time}</div>
+      <div style="font-size: 11px; color: ${isAvailable ? '#15803d' : '#ef4444'};">
+        ${isSameAsOld ? 'คิวเดิมของคุณ' : (isAvailable ? `🟢 ว่าง ${docs.length} ท่าน` : '⛔ เต็ม')}
+      </div>
+    `;
+    grid.appendChild(btn);
+  });
+}
+
+function selectRescheduleSlot(startTime, docs, clickedBtn) {
+  reschedSelectedStartTime = startTime;
+  document.querySelectorAll("#reschedSlotsGrid .round-slot-card").forEach(b => b.classList.remove("selected"));
+  clickedBtn.classList.add("selected");
+
+  const docSelect = document.getElementById("reschedDoctorSelect");
+  docSelect.innerHTML = `<option value="ANY">✨ ใครก็ได้ (ระบบจัดหมอว่างให้)</option>`;
+  docs.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d.id;
+    opt.textContent = d.name;
+    if (currentReschedBooking && d.id === currentReschedBooking.doctor_id) {
+      opt.selected = true;
+    }
+    docSelect.appendChild(opt);
+  });
+
+  document.getElementById("btnConfirmReschedule").disabled = false;
+}
+
+async function submitReschedule() {
+  if (!currentReschedBooking || !reschedSelectedStartTime) return;
+  const newDate = document.getElementById("reschedNewDate").value;
+  const newDoctorId = document.getElementById("reschedDoctorSelect").value || "ANY";
+
+  if (!confirm(`ยืนยันการเลื่อนนัดหมายไปเป็นวันที่ ${formatDateThai(newDate)} เวลา ${reschedSelectedStartTime} น. ใช่หรือไม่?\n(สิทธิ์เลื่อนนัดใช้ได้ 1 ครั้ง)`)) {
+    return;
+  }
+
+  showLoading("กำลังบันทึกการเลื่อนนัด...");
+  try {
+    const res = await fetch(CONFIG.API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "reschedule_booking",
+        booking_id: currentReschedBooking.booking_id,
+        user_id: lineProfile.userId,
+        new_date: newDate,
+        new_start_time: reschedSelectedStartTime,
+        new_doctor_id: newDoctorId
+      })
+    });
+    const result = await res.json();
+    if (result.success) {
+      alert("✅ เลื่อนนัดหมายเรียบร้อยแล้ว! ระบบได้ส่งใบยืนยันใหม่เข้า LINE ของคุณแล้วครับ");
+      closeRescheduleModal();
+      loadCustomerBookings();
+    } else {
+      alert("ไม่สามารถเลื่อนนัดได้: " + (result.error || "เกิดข้อผิดพลาด"));
+    }
+  } catch (e) {
+    alert("เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์");
+  } finally {
+    hideLoading();
+  }
 }
