@@ -8,7 +8,7 @@ const CONFIG = {
 
   // 2. นำ Web App URL ที่ได้จากการ Deploy Google Apps Script มาใส่ที่นี่
   // ตัวอย่าง: "https://script.google.com/macros/s/AKfycb.../exec"
-  API_URL: "https://script.google.com/macros/s/AKfycbzOvFOMqOrG2HD1EgHOAznFMBfneeXjdMmFRCN2zRvrNsKCK9ZbeHYQ0JUlHz5aMUbr/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbxxuehLBmvEtifxwCiXX1Ro47jaJ8jbJzBlTnGfWQAnQUuf6AbREtvNu2Led72QfGmL/exec",
 
   // ชื่อร้าน
   SHOP_NAME: "คลินิกแพทย์แผนไทย & นวดเพื่อสุขภาพ",
