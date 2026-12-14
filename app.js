@@ -30,10 +30,35 @@ let doctorLeavesData = [];
 // ==========================================================================
 // 1. เริ่มต้นระบบเมื่อเปิดหน้าเว็บ
 // ==========================================================================
+let pendingAutoRescheduleId = "";
+
+function getDeepLinkParams() {
+  const urlParams = new URLSearchParams(window.location.search);
+  let tab = urlParams.get("tab");
+  let rescheduleId = urlParams.get("reschedule");
+
+  const liffState = urlParams.get("liff.state");
+  if (liffState) {
+    const cleanState = liffState.startsWith("?") ? liffState.slice(1) : liffState;
+    const stateParams = new URLSearchParams(cleanState);
+    if (!tab) tab = stateParams.get("tab");
+    if (!rescheduleId) rescheduleId = stateParams.get("reschedule");
+  }
+  return { tab, rescheduleId };
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   initDateLimits();
   await initLiff();
   await loadInitialData();
+
+  const { tab, rescheduleId } = getDeepLinkParams();
+  if (rescheduleId) {
+    pendingAutoRescheduleId = rescheduleId;
+  }
+  if (tab === "history" || rescheduleId) {
+    await switchMainTab("history");
+  }
 });
 
 // กำหนดวันจองล่วงหน้า (ไม่ให้เลือกย้อนหลัง และเลือกได้สูงสุดตาม CONFIG)
@@ -942,7 +967,27 @@ async function loadCustomerBookings() {
         `;
         container.appendChild(card);
       });
+
+      // หากเปิดมาจากปุ่มใน LINE Flex Message ให้เด้งหน้าต่างเลื่อนนัดให้อัตโนมัติ
+      if (pendingAutoRescheduleId) {
+        const targetId = pendingAutoRescheduleId;
+        pendingAutoRescheduleId = "";
+        const targetBooking = data.bookings.find(item => item.booking_id === targetId);
+        if (targetBooking) {
+          const rCount = targetBooking.reschedule_count || 0;
+          if (targetBooking.status !== "CONFIRMED") {
+            alert(`คิว ${targetId} ไม่ได้อยู่ในสถานะยืนยันแล้ว (สถานะ: ${targetBooking.status})`);
+          } else if (rCount >= 1) {
+            alert(`คิว ${targetId} ใช้สิทธิ์เลื่อนนัดครบ 1 ครั้งแล้ว ไม่สามารถเลื่อนซ้ำได้ครับ`);
+          } else if (targetBooking.date <= todayStr) {
+            alert(`คิว ${targetId} ใกล้ถึงวันนัดแล้ว (ต้องเลื่อนล่วงหน้าอย่างน้อย 1 วัน) กรุณาติดต่อร้านโดยตรงครับ`);
+          } else {
+            openRescheduleModal(encodeURIComponent(JSON.stringify(targetBooking)));
+          }
+        }
+      }
     } else {
+      pendingAutoRescheduleId = "";
       container.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--text-muted);">คุณยังไม่มีประวัติการนัดหมาย</div>`;
     }
   } catch (err) {
