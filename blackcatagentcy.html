@@ -1,9 +1,10 @@
 ﻿<!DOCTYPE html>
 <html lang="th">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบแดชบอร์ดแอดมิน - คลินิกแพทย์แผนไทย</title>
+  <title>ADMIN - ศูนย์บริการแพทย์แผนไทยเทศบาลเมืองกำแพงเพชร</title>
   <link rel="stylesheet" href="style.css">
   <style>
     :root {
@@ -11,18 +12,21 @@
       --card-bg: #ffffff;
       --border-color: #cbd5e1;
     }
+
     body {
       max-width: 100%;
       background: var(--admin-bg);
       padding-bottom: 50px;
       font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Segoe UI", Roboto, sans-serif;
     }
+
     .admin-container {
       width: 100%;
       max-width: 1300px;
       margin: 0 auto;
       padding: 16px;
     }
+
     /* Topbar */
     .admin-topbar {
       display: flex;
@@ -31,11 +35,12 @@
       background: #ffffff;
       padding: 16px 24px;
       border-radius: var(--radius);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
       margin-bottom: 16px;
       flex-wrap: wrap;
       gap: 12px;
     }
+
     .admin-title-wrap h1 {
       font-size: 20px;
       color: var(--primary-dark);
@@ -44,11 +49,13 @@
       align-items: center;
       gap: 8px;
     }
+
     .admin-title-wrap p {
       margin: 0;
       font-size: 13px;
       color: var(--text-muted);
     }
+
     .topbar-actions {
       display: flex;
       gap: 10px;
@@ -62,10 +69,11 @@
       background: #ffffff;
       padding: 10px 14px;
       border-radius: var(--radius);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
       margin-bottom: 20px;
       overflow-x: auto;
     }
+
     .nav-tab-btn {
       padding: 10px 18px;
       border-radius: 8px;
@@ -81,10 +89,12 @@
       transition: all 0.2s ease;
       white-space: nowrap;
     }
+
     .nav-tab-btn:hover {
       background: rgba(27, 67, 50, 0.08);
       color: var(--primary);
     }
+
     .nav-tab-btn.active {
       background: var(--primary);
       color: #ffffff;
@@ -96,6 +106,7 @@
     .admin-panel {
       display: none;
     }
+
     .admin-panel.active {
       display: block;
       animation: fadeIn 0.2s ease-out;
@@ -108,18 +119,21 @@
       gap: 12px;
       margin-bottom: 16px;
     }
+
     .stat-card {
       background: #ffffff;
       padding: 14px 18px;
       border-radius: var(--radius-sm);
       border-left: 4px solid var(--primary);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
     }
+
     .stat-label {
       font-size: 12px;
       color: var(--text-muted);
       margin-bottom: 4px;
     }
+
     .stat-num {
       font-size: 22px;
       font-weight: 700;
@@ -135,7 +149,7 @@
       padding: 14px 20px;
       border-radius: var(--radius-sm);
       margin-bottom: 16px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
       flex-wrap: wrap;
       gap: 12px;
     }
@@ -146,17 +160,20 @@
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 16px;
     }
+
     .doc-column {
       background: #ffffff;
       border-radius: var(--radius);
       padding: 16px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
       border-top: 4px solid var(--primary);
     }
+
     .doc-column.on-leave {
       border-top-color: #e53e3e;
       background: #fff8f8;
     }
+
     .doc-column-title {
       font-weight: 700;
       color: var(--primary-dark);
@@ -168,6 +185,7 @@
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border-color);
     }
+
     .leave-badge {
       background: #fed7d7;
       color: #9b2c2c;
@@ -176,6 +194,7 @@
       border-radius: 12px;
       font-weight: 600;
     }
+
     .admin-booking-item {
       background: #ffffff;
       border: 1px solid var(--border-color);
@@ -183,24 +202,29 @@
       padding: 14px;
       margin-bottom: 12px;
       transition: all 0.2s;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
+
     .admin-booking-item:hover {
-      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
     }
+
     .admin-booking-item.status-COMPLETED {
       border-left: 5px solid #38a169;
       background: #f7faf8;
     }
+
     .admin-booking-item.status-CANCELLED {
       border-left: 5px solid #e53e3e;
       background: #fff5f5;
       opacity: 0.7;
     }
+
     .admin-booking-item.status-ARRIVED {
       border-left: 5px solid #3182ce;
       background: #f0f7ff;
     }
+
     .admin-booking-item.status-NO_SHOW {
       border-left: 5px solid #d69e2e;
       background: #fffdf5;
@@ -212,6 +236,7 @@
       margin-top: 10px;
       align-items: center;
     }
+
     .status-select {
       flex: 1;
       padding: 6px 8px;
@@ -223,6 +248,7 @@
       background: #ffffff;
       cursor: pointer;
     }
+
     .btn-delete-booking {
       background: #fee2e2;
       color: #dc2626;
@@ -234,6 +260,7 @@
       font-weight: 600;
       transition: all 0.2s;
     }
+
     .btn-delete-booking:hover {
       background: #ef4444;
       color: #ffffff;
@@ -244,9 +271,10 @@
       background: #ffffff;
       border-radius: var(--radius);
       padding: 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
       margin-bottom: 20px;
     }
+
     .card-header-flex {
       display: flex;
       justify-content: space-between;
@@ -255,23 +283,27 @@
       flex-wrap: wrap;
       gap: 12px;
     }
+
     .card-title {
       font-size: 18px;
       font-weight: 700;
       color: var(--primary-dark);
       margin: 0;
     }
+
     .admin-table-wrap {
       overflow-x: auto;
       border-radius: 8px;
       border: 1px solid var(--border-color);
     }
+
     .admin-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
       min-width: 750px;
     }
+
     .admin-table th {
       text-align: left;
       padding: 12px 14px;
@@ -280,11 +312,13 @@
       font-weight: 700;
       border-bottom: 2px solid var(--border-color);
     }
+
     .admin-table td {
       padding: 14px;
       border-bottom: 1px solid var(--border-color);
       vertical-align: middle;
     }
+
     .admin-table tr:hover td {
       background: #f8fafc;
     }
@@ -296,21 +330,44 @@
       width: 44px;
       height: 24px;
     }
-    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
     .slider {
-      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       background-color: #cbd5e1;
       transition: .3s;
       border-radius: 24px;
     }
+
     .slider:before {
-      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
       background-color: white;
       transition: .3s;
       border-radius: 50%;
     }
-    input:checked + .slider { background-color: var(--primary); }
-    input:checked + .slider:before { transform: translateX(20px); }
+
+    input:checked+.slider {
+      background-color: var(--primary);
+    }
+
+    input:checked+.slider:before {
+      transform: translateX(20px);
+    }
 
     /* Monthly Duty Roster Matrix Styles */
     .roster-table {
@@ -320,12 +377,15 @@
       font-size: 12px;
       min-width: 1150px;
     }
-    .roster-table th, .roster-table td {
+
+    .roster-table th,
+    .roster-table td {
       border-right: 1px solid var(--border-color);
       border-bottom: 1px solid var(--border-color);
       padding: 6px 3px;
       text-align: center;
     }
+
     .roster-sticky-col {
       position: sticky;
       left: 0;
@@ -336,23 +396,27 @@
       font-weight: 600;
       min-width: 150px;
       max-width: 170px;
-      box-shadow: 2px 0 6px rgba(0,0,0,0.06);
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
     }
+
     .roster-sticky-header {
       position: sticky;
       top: 0;
       z-index: 6;
       background: #f8fafc;
     }
+
     .roster-header-cell {
       cursor: pointer;
       user-select: none;
       transition: background 0.15s ease;
       min-width: 34px;
     }
+
     .roster-header-cell:hover {
       background: #e2e8f0 !important;
     }
+
     .roster-cell-duty {
       background: #dcfce7;
       color: #15803d;
@@ -365,10 +429,12 @@
       user-select: none;
       font-size: 11px;
     }
+
     .roster-cell-duty:hover {
       background: #bbf7d0;
       transform: scale(1.06);
     }
+
     .roster-cell-off {
       background: #f8fafc;
       color: #94a3b8;
@@ -380,14 +446,17 @@
       user-select: none;
       font-size: 11px;
     }
+
     .roster-cell-off:hover {
       background: #e2e8f0;
       color: #334155;
       transform: scale(1.06);
     }
+
     .roster-weekend-col {
       background: #fff5f5 !important;
     }
+
     .roster-count-badge {
       display: inline-block;
       padding: 1px 4px;
@@ -399,7 +468,10 @@
     /* Modals */
     .pin-overlay {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       background: rgba(15, 23, 42, 0.75);
       backdrop-filter: blur(6px);
       display: flex;
@@ -408,6 +480,7 @@
       z-index: 9999;
       padding: 16px;
     }
+
     .pin-box {
       background: #ffffff;
       width: 100%;
@@ -415,8 +488,9 @@
       padding: 32px 24px;
       border-radius: 16px;
       text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
     }
+
     .pin-input {
       letter-spacing: 12px;
       font-size: 28px;
@@ -431,43 +505,50 @@
 
     .modal-overlay {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.5);
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 1000;
       padding: 16px;
     }
+
     .modal-card {
       background: #ffffff;
       width: 100%;
       max-width: 520px;
       border-radius: 14px;
       padding: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
       max-height: 90vh;
       overflow-y: auto;
     }
   </style>
 </head>
+
 <body>
 
   <!-- 🔒 PIN AUTHENTICATION OVERLAY -->
   <div class="pin-overlay" id="pinOverlay">
     <div class="pin-box">
       <div style="font-size: 40px; margin-bottom: 8px;">🔐</div>
-      <h2 style="color: var(--primary-dark); margin: 0 0 6px 0; font-size: 20px;">แดชบอร์ดแอดมิน</h2>
+      <h2 style="color: var(--primary-dark); margin: 0 0 6px 0; font-size: 20px;">แอดมิน แพทย์แผนไทย</h2>
       <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 16px 0;">กรุณาใส่รหัส PIN เพื่อเข้าใช้งาน</p>
-      
+
       <form onsubmit="handlePinSubmit(event)">
-        <input type="password" id="pinInput" class="pin-input" maxlength="4" placeholder="••••" inputmode="numeric" autofocus autocomplete="off">
+        <input type="password" id="pinInput" class="pin-input" maxlength="4" placeholder="••••" inputmode="numeric"
+          autofocus autocomplete="off">
         <div style="margin-bottom: 14px; font-size: 12px; color: #64748b;">
           🔒 ระบบความปลอดภัย: ใส่รหัส PIN ทุกครั้งที่เข้าใช้งาน
         </div>
 
 
-        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px;">เข้าสู่ระบบ</button>
+        <button type="submit" class="btn btn-primary"
+          style="width: 100%; padding: 12px; font-size: 15px;">เข้าสู่ระบบ</button>
       </form>
     </div>
   </div>
@@ -478,23 +559,28 @@
     <div class="admin-topbar">
       <div class="admin-title-wrap">
         <h1>🌿 แดชบอร์ดแอดมินคลินิกแพทย์แผนไทย</h1>
-        <p id="topbarShopName">คลินิกแพทย์แผนไทย & นวดเพื่อสุขภาพ</p>
+        <p id="topbarShopName">ศูนย์บริการแพทย์แผนไทย โรงพยาบาลชุมชนเทศบาลเมืองกำแพงเพชร</p>
       </div>
       <div class="topbar-actions">
-        <button class="btn btn-primary" onclick="openWalkinModal()" style="font-size: 13px;">➕ เพิ่มคิวจองหน้าร้าน / Walk-in</button>
-        <button class="btn btn-secondary" onclick="openPaperBookingModal()" style="font-size: 13px; background: #fffbeb; color: #b45309; border-color: #fde68a; font-weight: 600;">📝 เพิ่มคิวที่มีแล้ว</button>
-        <a href="index.html" target="_blank" class="btn btn-secondary" style="font-size: 13px; text-decoration: none;">🌐 หน้าเว็บจองคิว</a>
+        <button class="btn btn-primary" onclick="openWalkinModal()" style="font-size: 13px;">➕ เพิ่มคิวจองหน้าร้าน /
+          Walk-in</button>
+        <button class="btn btn-secondary" onclick="openPaperBookingModal()"
+          style="font-size: 13px; background: #fffbeb; color: #b45309; border-color: #fde68a; font-weight: 600;">📝
+          เพิ่มคิวที่มีแล้ว</button>
         <button class="btn btn-secondary" onclick="logoutAdmin()" style="font-size: 13px;">🔒 ล็อก</button>
       </div>
     </div>
 
     <!-- Navigation Tabs -->
     <div class="admin-nav">
-      <button class="nav-tab-btn active" id="tabBtnTimeline" onclick="switchAdminTab('timeline')">📅 ตารางคิวประจำวัน</button>
+      <button class="nav-tab-btn active" id="tabBtnTimeline" onclick="switchAdminTab('timeline')">📅
+        ตารางคิวประจำวัน</button>
       <button class="nav-tab-btn" id="tabBtnRoster" onclick="switchAdminTab('roster')">🗓️ ตารางเวรหมอรายเดือน</button>
-      <button class="nav-tab-btn" id="tabBtnAllBookings" onclick="switchAdminTab('all_bookings')">📋 รายการนัดหมายทั้งหมด (ค้นหา/ลบ)</button>
+      <button class="nav-tab-btn" id="tabBtnAllBookings" onclick="switchAdminTab('all_bookings')">📋
+        รายการนัดหมายทั้งหมด (ค้นหา/ลบ)</button>
       <button class="nav-tab-btn" id="tabBtnLeaves" onclick="switchAdminTab('leaves')">🏖️ จัดการวันลาหมอนวด</button>
-      <button class="nav-tab-btn" id="tabBtnServices" onclick="switchAdminTab('services')">💆‍♀️ จัดการบริการ & ราคา (เพิ่ม/ลด/ลบ)</button>
+      <button class="nav-tab-btn" id="tabBtnServices" onclick="switchAdminTab('services')">💆‍♀️ จัดการบริการ & ราคา
+        (เพิ่ม/ลด/ลบ)</button>
       <button class="nav-tab-btn" id="tabBtnDoctors" onclick="switchAdminTab('doctors')">👨‍⚕️ รายชื่อหมอนวด</button>
     </div>
 
@@ -526,10 +612,15 @@
       <div class="controls-bar">
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
           <label style="font-weight: 700; font-size: 14px;">📅 เลือกวันที่ดูคิว:</label>
-          <input type="date" id="adminDateInput" class="input-date" style="width: auto; padding: 8px 12px;" onchange="loadAdminDayView()">
-          <button class="btn btn-primary" onclick="loadAdminDayView()" style="padding: 8px 16px; font-size: 13px;">🔄 รีเฟรช</button>
-          <button class="btn btn-secondary" onclick="openWalkinModal()" style="padding: 8px 16px; font-size: 13px;">➕ เพิ่มคิววันนี้</button>
-          <button class="btn btn-secondary" onclick="openPaperBookingModal()" style="padding: 8px 16px; font-size: 13px; background: #fffbeb; color: #b45309; border-color: #fde68a; font-weight: 600;">📝 เพิ่มคิวที่มีแล้ว</button>
+          <input type="date" id="adminDateInput" class="input-date" style="width: auto; padding: 8px 12px;"
+            onchange="loadAdminDayView()">
+          <button class="btn btn-primary" onclick="loadAdminDayView()" style="padding: 8px 16px; font-size: 13px;">🔄
+            รีเฟรช</button>
+          <button class="btn btn-secondary" onclick="openWalkinModal()" style="padding: 8px 16px; font-size: 13px;">➕
+            เพิ่มคิววันนี้</button>
+          <button class="btn btn-secondary" onclick="openPaperBookingModal()"
+            style="padding: 8px 16px; font-size: 13px; background: #fffbeb; color: #b45309; border-color: #fde68a; font-weight: 600;">📝
+            เพิ่มคิวที่มีแล้ว</button>
         </div>
         <div style="font-size: 13px; color: var(--text-muted);">
           รอบเวลาคงที่ 4 ช่วง: <b>09:00-10:15</b> | <b>10:30-11:45</b> | <b>13:00-14:15</b> | <b>14:30-15:45</b>
@@ -557,33 +648,47 @@
             </p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <button class="btn btn-secondary" onclick="quickFillRosterFromWeekly()" title="ดึงวันเข้าเวรประจำของทุกคนมาใส่ทั้งเดือนอัตโนมัติ">
+            <button class="btn btn-secondary" onclick="quickFillRosterFromWeekly()"
+              title="ดึงวันเข้าเวรประจำของทุกคนมาใส่ทั้งเดือนอัตโนมัติ">
               ⚡ เติมตามวันประจำ (Quick Fill)
             </button>
             <button class="btn btn-secondary" onclick="setAllRosterState(true)" title="เลือกให้ทุกคนอยู่เวรทุกวัน">
               👥 เลือกทุกคน
             </button>
-            <button class="btn btn-secondary" onclick="setAllRosterState(false)" style="color: #c5221f;" title="ล้างตารางเวรของเดือนนี้">
+            <button class="btn btn-secondary" onclick="setAllRosterState(false)" style="color: #c5221f;"
+              title="ล้างตารางเวรของเดือนนี้">
               🧹 ล้างเวร
             </button>
-            <button class="btn btn-primary" onclick="saveCurrentMonthRoster()" id="btnSaveRoster" style="font-size: 14px; padding: 10px 20px; background: #15803d; border-color: #166534;">
+            <button class="btn btn-primary" onclick="saveCurrentMonthRoster()" id="btnSaveRoster"
+              style="font-size: 14px; padding: 10px 20px; background: #15803d; border-color: #166534;">
               💾 บันทึกตารางเวรทั้งเดือน
             </button>
           </div>
         </div>
 
         <!-- Month Navigation Controls -->
-        <div class="controls-bar" style="background: #f1f5f9; border: 1px solid var(--border-color); margin-bottom: 20px;">
+        <div class="controls-bar"
+          style="background: #f1f5f9; border: 1px solid var(--border-color); margin-bottom: 20px;">
           <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
             <button class="btn btn-secondary" onclick="changeRosterMonthOffset(-1)">◀ เดือนก่อนหน้า</button>
-            <input type="month" id="rosterMonthPicker" class="form-input" style="width: auto; padding: 8px 14px; font-weight: 700; font-size: 15px;" onchange="onRosterMonthChange()">
+            <input type="month" id="rosterMonthPicker" class="form-input"
+              style="width: auto; padding: 8px 14px; font-weight: 700; font-size: 15px;"
+              onchange="onRosterMonthChange()">
             <button class="btn btn-secondary" onclick="changeRosterMonthOffset(1)">เดือนถัดไป ▶</button>
-            <span id="rosterMonthTitleTh" style="font-size: 16px; font-weight: 700; color: var(--primary-dark); margin-left: 8px;"></span>
+            <span id="rosterMonthTitleTh"
+              style="font-size: 16px; font-weight: 700; color: var(--primary-dark); margin-left: 8px;"></span>
           </div>
-          <div style="font-size: 12px; color: var(--text-muted); display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
-            <span style="display: flex; align-items: center; gap: 4px;"><span style="display: inline-block; width: 14px; height: 14px; background: #dcfce7; border: 1px solid #86efac; border-radius: 3px;"></span> = อยู่เวร (คลิกเพื่อเปลี่ยน)</span>
-            <span style="display: flex; align-items: center; gap: 4px;"><span style="display: inline-block; width: 14px; height: 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 3px;"></span> = หยุด</span>
-            <span style="display: flex; align-items: center; gap: 4px;"><span style="display: inline-block; width: 14px; height: 14px; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 3px;"></span> = ส.-อา.</span>
+          <div
+            style="font-size: 12px; color: var(--text-muted); display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+            <span style="display: flex; align-items: center; gap: 4px;"><span
+                style="display: inline-block; width: 14px; height: 14px; background: #dcfce7; border: 1px solid #86efac; border-radius: 3px;"></span>
+              = อยู่เวร (คลิกเพื่อเปลี่ยน)</span>
+            <span style="display: flex; align-items: center; gap: 4px;"><span
+                style="display: inline-block; width: 14px; height: 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 3px;"></span>
+              = หยุด</span>
+            <span style="display: flex; align-items: center; gap: 4px;"><span
+                style="display: inline-block; width: 14px; height: 14px; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 3px;"></span>
+              = ส.-อา.</span>
           </div>
         </div>
 
@@ -609,7 +714,9 @@
             </p>
           </div>
           <div style="display: flex; gap: 10px;">
-            <input type="text" id="searchBookingInput" class="form-input" placeholder="🔍 พิมพ์ชื่อ, เบอร์โทร, รหัสจอง..." style="width: 250px; padding: 8px 12px;" oninput="filterAllBookings()">
+            <input type="text" id="searchBookingInput" class="form-input"
+              placeholder="🔍 พิมพ์ชื่อ, เบอร์โทร, รหัสจอง..." style="width: 250px; padding: 8px 12px;"
+              oninput="filterAllBookings()">
             <button class="btn btn-primary" onclick="loadAllBookingsAdmin()" style="font-size: 13px;">🔄 รีเฟรช</button>
           </div>
         </div>
@@ -630,7 +737,10 @@
               </tr>
             </thead>
             <tbody id="allBookingsTableBody">
-              <tr><td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">กำลังโหลดรายการจอง...</td></tr>
+              <tr>
+                <td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                  กำลังโหลดรายการจอง...</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -652,9 +762,11 @@
         </div>
 
         <!-- Add Leave Form -->
-        <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+        <div
+          style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
           <h3 style="font-size: 15px; margin: 0 0 14px 0; color: var(--primary);">➕ บันทึกวันลาใหม่</h3>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) 120px; gap: 12px; align-items: flex-end;">
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) 120px; gap: 12px; align-items: flex-end;">
             <div>
               <label class="form-label">เลือกหมอนวด:</label>
               <select id="leaveDoctorSelect" class="form-input" style="padding: 9px 12px;">
@@ -667,10 +779,12 @@
             </div>
             <div>
               <label class="form-label">เหตุผลการลา:</label>
-              <input type="text" id="leaveReasonInput" class="form-input" placeholder="เช่น ลากิจ, ลาป่วย, ติดธุระ" style="padding: 9px 12px;">
+              <input type="text" id="leaveReasonInput" class="form-input" placeholder="เช่น ลากิจ, ลาป่วย, ติดธุระ"
+                style="padding: 9px 12px;">
             </div>
             <div>
-              <button class="btn btn-primary" onclick="submitAddLeave()" style="width: 100%; padding: 11px;">บันทึกวันลา</button>
+              <button class="btn btn-primary" onclick="submitAddLeave()"
+                style="width: 100%; padding: 11px;">บันทึกวันลา</button>
             </div>
           </div>
         </div>
@@ -688,7 +802,10 @@
               </tr>
             </thead>
             <tbody id="leavesTableBody">
-              <tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">กำลังโหลดข้อมูลวันลา...</td></tr>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                  กำลังโหลดข้อมูลวันลา...</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -726,7 +843,10 @@
               </tr>
             </thead>
             <tbody id="servicesTableBody">
-              <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">กำลังโหลดบริการ...</td></tr>
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">กำลังโหลดบริการ...
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -766,7 +886,10 @@
               </tr>
             </thead>
             <tbody id="doctorsTableBody">
-              <tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 30px;">กำลังโหลดรายชื่อหมอ...</td></tr>
+              <tr>
+                <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                  กำลังโหลดรายชื่อหมอ...</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -782,7 +905,7 @@
     <div class="modal-card">
       <h3 style="margin: 0 0 16px 0; color: var(--primary);" id="serviceModalTitle">➕ เพิ่มบริการใหม่</h3>
       <input type="hidden" id="modalServiceId">
-      
+
       <div class="form-group">
         <label class="form-label">ชื่อบริการ *</label>
         <input type="text" id="modalServiceName" class="form-input" placeholder="เช่น นวดแก้อาการออฟฟิศซินโดรม">
@@ -816,7 +939,7 @@
     <div class="modal-card" style="max-width: 620px;">
       <h3 style="margin: 0 0 16px 0; color: var(--primary);" id="doctorModalTitle">➕ เพิ่มหมอนวดใหม่</h3>
       <input type="hidden" id="modalDoctorId">
-      
+
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div class="form-group">
           <label class="form-label">ชื่อ - นามสกุล *</label>
@@ -846,28 +969,36 @@
       <div class="form-group">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
           <label class="form-label" style="margin: 0;">ตารางวันเข้าเวรประจำสัปดาห์ *</label>
-          <span style="font-size: 12px; color: var(--primary); cursor: pointer;" onclick="selectAllDoctorDays(true)">เลือกทุกวัน</span>
+          <span style="font-size: 12px; color: var(--primary); cursor: pointer;"
+            onclick="selectAllDoctorDays(true)">เลือกทุกวัน</span>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="doctorWorkDaysCheckboxes">
-          <label style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #fff1f2; padding: 6px 10px; border-radius: 8px; border: 1px solid #fecdd3; cursor: pointer;">
+          <label
+            style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #fff1f2; padding: 6px 10px; border-radius: 8px; border: 1px solid #fecdd3; cursor: pointer;">
             <input type="checkbox" name="workDay" value="0"> อาทิตย์
           </label>
-          <label style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #fefce8; padding: 6px 10px; border-radius: 8px; border: 1px solid #fef08a; cursor: pointer;">
+          <label
+            style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #fefce8; padding: 6px 10px; border-radius: 8px; border: 1px solid #fef08a; cursor: pointer;">
             <input type="checkbox" name="workDay" value="1"> จันทร์
           </label>
-          <label style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #fdf2f8; padding: 6px 10px; border-radius: 8px; border: 1px solid #fbcfe8; cursor: pointer;">
+          <label
+            style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #fdf2f8; padding: 6px 10px; border-radius: 8px; border: 1px solid #fbcfe8; cursor: pointer;">
             <input type="checkbox" name="workDay" value="2"> อังคาร
           </label>
-          <label style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #f0fdf4; padding: 6px 10px; border-radius: 8px; border: 1px solid #bbf7d0; cursor: pointer;">
+          <label
+            style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #f0fdf4; padding: 6px 10px; border-radius: 8px; border: 1px solid #bbf7d0; cursor: pointer;">
             <input type="checkbox" name="workDay" value="3"> พุธ
           </label>
-          <label style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #fff7ed; padding: 6px 10px; border-radius: 8px; border: 1px solid #fed7aa; cursor: pointer;">
+          <label
+            style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #fff7ed; padding: 6px 10px; border-radius: 8px; border: 1px solid #fed7aa; cursor: pointer;">
             <input type="checkbox" name="workDay" value="4"> พฤหัสฯ
           </label>
-          <label style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #eff6ff; padding: 6px 10px; border-radius: 8px; border: 1px solid #bfdbfe; cursor: pointer;">
+          <label
+            style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #eff6ff; padding: 6px 10px; border-radius: 8px; border: 1px solid #bfdbfe; cursor: pointer;">
             <input type="checkbox" name="workDay" value="5"> ศุกร์
           </label>
-          <label style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #faf5ff; padding: 6px 10px; border-radius: 8px; border: 1px solid #e9d5ff; cursor: pointer;">
+          <label
+            style="display: flex; align-items: center; gap: 4px; font-size: 13px; background: #faf5ff; padding: 6px 10px; border-radius: 8px; border: 1px solid #e9d5ff; cursor: pointer;">
             <input type="checkbox" name="workDay" value="6"> เสาร์
           </label>
         </div>
@@ -875,7 +1006,8 @@
 
       <div class="form-group">
         <label class="form-label">ทักษะบริการที่ทำได้ (เลือกจากรายการบริการในคลินิก) *</label>
-        <div id="doctorSkillsCheckboxes" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 160px; overflow-y: auto; padding: 10px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--border-color);">
+        <div id="doctorSkillsCheckboxes"
+          style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 160px; overflow-y: auto; padding: 10px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--border-color);">
           <span style="font-size: 12px; color: var(--text-muted);">กำลังโหลดบริการ...</span>
         </div>
       </div>
@@ -901,12 +1033,15 @@
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <span id="dailyRosterCountLabel" style="font-weight: 600; font-size: 13px; color: var(--primary);"></span>
         <div style="display: flex; gap: 8px;">
-          <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;" onclick="setDailyModalAll(true)">เลือกทุกคน</button>
-          <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;" onclick="setDailyModalAll(false)">ยกเลิกทุกคน</button>
+          <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;"
+            onclick="setDailyModalAll(true)">เลือกทุกคน</button>
+          <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;"
+            onclick="setDailyModalAll(false)">ยกเลิกทุกคน</button>
         </div>
       </div>
 
-      <div id="dailyRosterDoctorsList" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 320px; overflow-y: auto; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--border-color);">
+      <div id="dailyRosterDoctorsList"
+        style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 320px; overflow-y: auto; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--border-color);">
         <!-- dynamically rendered doctor checkboxes -->
       </div>
 
@@ -931,7 +1066,8 @@
             ติ๊กรอบเวลาที่จองไว้แล้ว เพื่อล็อกคิวหมอทันที คนไข้จองออนไลน์จะได้ไม่จองชน
           </p>
         </div>
-        <button class="btn btn-secondary" onclick="closePaperBookingModal()" style="padding: 4px 8px; font-size: 13px;">✕</button>
+        <button class="btn btn-secondary" onclick="closePaperBookingModal()"
+          style="padding: 4px 8px; font-size: 13px;">✕</button>
       </div>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
@@ -951,8 +1087,10 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
           <label class="form-label" style="margin: 0;">⏰ ติ๊กเลือกรอบเวลาที่ถูกจองแล้ว *</label>
           <div style="display: flex; gap: 6px;">
-            <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 11px;" onclick="setAllPaperSlots(true)">เลือกทุกรอบ (เต็มวัน)</button>
-            <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 11px;" onclick="setAllPaperSlots(false)">ล้าง</button>
+            <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 11px;"
+              onclick="setAllPaperSlots(true)">เลือกทุกรอบ (เต็มวัน)</button>
+            <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 11px;"
+              onclick="setAllPaperSlots(false)">ล้าง</button>
           </div>
         </div>
 
@@ -961,23 +1099,30 @@
         </div>
       </div>
 
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+      <div
+        style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
         <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px;">
           ℹ️ ข้อมูลเพิ่มเติม (ไม่บังคับ - จะใส่หรือไม่ใส่ก็ได้)
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div>
-            <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">ชื่อลูกค้า / ข้อความในตาราง</label>
-            <input type="text" id="paperCustName" class="form-input" placeholder="เช่น ลูกค้าหน้าร้าน / คุณสมชาย" style="font-size: 13px; padding: 6px 10px;">
+            <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">ชื่อลูกค้า /
+              ข้อความในตาราง</label>
+            <input type="text" id="paperCustName" class="form-input" placeholder="เช่น ลูกค้าหน้าร้าน / คุณสมชาย"
+              style="font-size: 13px; padding: 6px 10px;">
           </div>
           <div>
-            <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">เบอร์โทรลูกค้า (ถ้ามี)</label>
-            <input type="tel" id="paperCustPhone" class="form-input" placeholder="08xxxxxxxx" style="font-size: 13px; padding: 6px 10px;">
+            <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">เบอร์โทรลูกค้า
+              (ถ้ามี)</label>
+            <input type="tel" id="paperCustPhone" class="form-input" placeholder="08xxxxxxxx"
+              style="font-size: 13px; padding: 6px 10px;">
           </div>
         </div>
         <div style="margin-top: 8px;">
-          <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">หมายเหตุ / บริการที่ลงไว้</label>
-          <input type="text" id="paperNotes" class="form-input" placeholder="เช่น จองจากสมุดบันทึกหน้าร้าน, นวดแผนไทย" style="font-size: 13px; padding: 6px 10px;">
+          <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">หมายเหตุ /
+            บริการที่ลงไว้</label>
+          <input type="text" id="paperNotes" class="form-input" placeholder="เช่น จองจากสมุดบันทึกหน้าร้าน, นวดแผนไทย"
+            style="font-size: 13px; padding: 6px 10px;">
         </div>
       </div>
 
@@ -985,7 +1130,8 @@
 
       <div style="display: flex; justify-content: flex-end; gap: 10px;">
         <button class="btn btn-secondary" onclick="closePaperBookingModal()">ยกเลิก</button>
-        <button class="btn btn-primary" id="btnSubmitPaperBooking" onclick="submitPaperBooking()" style="background: #b45309; border-color: #b45309;">
+        <button class="btn btn-primary" id="btnSubmitPaperBooking" onclick="submitPaperBooking()"
+          style="background: #b45309; border-color: #b45309;">
           💾 บันทึกล็อกคิวทันที
         </button>
       </div>
@@ -998,7 +1144,7 @@
   <div class="modal-overlay" id="walkinModal">
     <div class="modal-card">
       <h3 style="margin: 0 0 16px 0; color: var(--primary);">➕ บันทึกคิวจองหน้าร้าน / Walk-in</h3>
-      
+
       <div class="form-group">
         <label class="form-label">ชื่อ - นามสกุล คนไข้ *</label>
         <input type="text" id="walkinCustName" class="form-input" placeholder="สมชาย ใจดี">
@@ -1059,7 +1205,7 @@
     // ==========================================
     // Default PIN: 8888
     const DEFAULT_PIN = "8888";
-    try { localStorage.removeItem("admin_authenticated"); } catch(e){}
+    try { localStorage.removeItem("admin_authenticated"); } catch (e) { }
 
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("pinOverlay").style.display = "flex";
@@ -1161,7 +1307,7 @@
           let localLeaves = [];
           try {
             localLeaves = JSON.parse(localStorage.getItem("CLINIC_DOCTOR_LEAVES") || "[]");
-          } catch (e) {}
+          } catch (e) { }
           const mergedLeaves = (resLeaves.leaves && resLeaves.leaves.length > 0) ? resLeaves.leaves : localLeaves;
           const leavesToday = mergedLeaves.filter(l => String(l.leave_date || "").startsWith(date)).map(l => l.doctor_id);
           renderAdminTimeline(resTimeline.doctors || [], resTimeline.bookings || [], leavesToday);
@@ -1344,7 +1490,7 @@
         renderAllBookingsTable(cachedAllBookings);
         return;
       }
-      const filtered = cachedAllBookings.filter(b => 
+      const filtered = cachedAllBookings.filter(b =>
         (b.customer_name && b.customer_name.toLowerCase().includes(query)) ||
         (b.customer_phone && b.customer_phone.includes(query)) ||
         (b.booking_id && b.booking_id.toLowerCase().includes(query)) ||
@@ -1365,7 +1511,7 @@
       let localLeaves = [];
       try {
         localLeaves = JSON.parse(localStorage.getItem("CLINIC_DOCTOR_LEAVES") || "[]");
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         const res = await fetch(`${CONFIG.API_URL}?action=admin_get_leaves`);
@@ -1381,12 +1527,12 @@
           // บันทึกลง LocalStorage
           try {
             localStorage.setItem("CLINIC_DOCTOR_LEAVES", JSON.stringify(data.leaves || []));
-          } catch (e) {}
+          } catch (e) { }
 
           renderLeavesTable(data.leaves || []);
           return;
         }
-      } catch (e) {}
+      } catch (e) { }
 
       // Fallback จาก LocalStorage
       if (localLeaves.length > 0) {
@@ -1449,7 +1595,7 @@
         const stored = JSON.parse(localStorage.getItem("CLINIC_DOCTOR_LEAVES") || "[]");
         stored.unshift(newLeaveObj);
         localStorage.setItem("CLINIC_DOCTOR_LEAVES", JSON.stringify(stored));
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         const res = await fetch(CONFIG.API_URL, {
@@ -1484,7 +1630,7 @@
         let stored = JSON.parse(localStorage.getItem("CLINIC_DOCTOR_LEAVES") || "[]");
         stored = stored.filter(l => l.leave_id !== leaveId);
         localStorage.setItem("CLINIC_DOCTOR_LEAVES", JSON.stringify(stored));
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         const res = await fetch(CONFIG.API_URL, {
@@ -1725,7 +1871,7 @@
         if (stored[currentRosterMonth]) {
           cachedRosterMap = Object.assign({}, stored[currentRosterMonth]);
         }
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         if (cachedDoctors.length === 0) {
@@ -1742,7 +1888,7 @@
             const stored = JSON.parse(localStorage.getItem("CLINIC_MONTHLY_ROSTERS") || "{}");
             stored[currentRosterMonth] = cachedRosterMap;
             localStorage.setItem("CLINIC_MONTHLY_ROSTERS", JSON.stringify(stored));
-          } catch (e) {}
+          } catch (e) { }
         }
 
         renderRosterMatrix();
@@ -1940,7 +2086,7 @@
         const stored = JSON.parse(localStorage.getItem("CLINIC_MONTHLY_ROSTERS") || "{}");
         stored[currentRosterMonth] = cachedRosterMap;
         localStorage.setItem("CLINIC_MONTHLY_ROSTERS", JSON.stringify(stored));
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         const res = await fetch(CONFIG.API_URL, {
@@ -1984,7 +2130,7 @@
         if (stored[monthStr]) {
           return stored[monthStr][dateStr] || [];
         }
-      } catch (e) {}
+      } catch (e) { }
 
       return null; // ยังไม่เคยจัดเวรเดือนนี้
     }
@@ -2072,7 +2218,7 @@
       if (!workDaysStr) return '<span style="color: var(--text-muted); font-size: 11px;">ไม่ระบุ</span>';
       const days = String(workDaysStr).split(",").map(s => parseInt(String(s).trim(), 10)).filter(n => !isNaN(n));
       if (days.length === 7) return '<span style="background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600;">ทุกวัน</span>';
-      
+
       return days.map(d => {
         const item = DAY_NAMES_TH.find(x => x.num === d);
         if (!item) return "";
@@ -2100,7 +2246,7 @@
             const resSrv = await fetch(`${CONFIG.API_URL}?action=admin_get_services`);
             const srvData = await resSrv.json();
             if (srvData.success) cachedServices = srvData.services || [];
-          } catch (e) {}
+          } catch (e) { }
         }
 
         const res = await fetch(`${CONFIG.API_URL}?action=admin_get_doctors`);
@@ -2157,7 +2303,7 @@
           const res = await fetch(`${CONFIG.API_URL}?action=admin_get_services`);
           const data = await res.json();
           if (data.success) cachedServices = data.services || [];
-        } catch (e) {}
+        } catch (e) { }
       }
 
       if (cachedServices.length === 0) {
@@ -2388,7 +2534,7 @@
       let leavesList = [];
       try {
         leavesList = JSON.parse(localStorage.getItem("CLINIC_DOCTOR_LEAVES") || "[]");
-      } catch (e) {}
+      } catch (e) { }
 
       docSelect.innerHTML = '<option value="ANY">✨ ใครก็ได้ (ระบบจัดสรรตามเวร)</option>';
 
@@ -2467,7 +2613,7 @@
         let leavesList = [];
         try {
           leavesList = JSON.parse(localStorage.getItem("CLINIC_DOCTOR_LEAVES") || "[]");
-        } catch (e) {}
+        } catch (e) { }
 
         const isDocOnLeave = leavesList.some(l => l.doctor_id === doctorId && (l.leave_date === date || String(l.leave_date || "").startsWith(date)));
         if (isDocOnLeave) {
@@ -2551,17 +2697,17 @@
 
       try {
         if (cachedDoctors.length === 0) {
-          const resDoc = await fetch(CONFIG.API_URL + "?action=admin_get_doctors").then(function(r) { return r.json(); });
+          const resDoc = await fetch(CONFIG.API_URL + "?action=admin_get_doctors").then(function (r) { return r.json(); });
           if (resDoc.success) cachedDoctors = resDoc.doctors || [];
         }
 
         const docSelect = document.getElementById("paperBookingDoctorSelect");
         docSelect.innerHTML = "";
-        const activeDocs = cachedDoctors.filter(function(d) { return d.is_active; });
+        const activeDocs = cachedDoctors.filter(function (d) { return d.is_active; });
         if (activeDocs.length === 0) {
           docSelect.innerHTML = '<option value="">ไม่มีข้อมูลหมอนวด</option>';
         } else {
-          activeDocs.forEach(function(d) {
+          activeDocs.forEach(function (d) {
             const opt = document.createElement("option");
             opt.value = d.doctor_id;
             opt.textContent = (d.nickname || d.name) + " (" + d.doctor_id + ")";
@@ -2592,9 +2738,9 @@
       container.innerHTML = '<div style="grid-column: 1/-1; color: var(--text-muted); font-size: 12px; padding: 10px;">⏳ กำลังเช็คคิวของหมอในวันนี้...</div>';
 
       try {
-        const res = await fetch(CONFIG.API_URL + "?action=admin_day_view&date=" + dateVal).then(function(r) { return r.json(); });
+        const res = await fetch(CONFIG.API_URL + "?action=admin_day_view&date=" + dateVal).then(function (r) { return r.json(); });
         if (res.success) {
-          paperExistingDayBookings = (res.bookings || []).filter(function(b) {
+          paperExistingDayBookings = (res.bookings || []).filter(function (b) {
             return b.doctor_id === docId && b.status !== "CANCELLED";
           });
         } else {
@@ -2611,11 +2757,11 @@
       const container = document.getElementById("paperSlotsContainer");
       container.innerHTML = "";
 
-      const bookedStarts = paperExistingDayBookings.map(function(b) { return b.start_time; });
+      const bookedStarts = paperExistingDayBookings.map(function (b) { return b.start_time; });
 
-      FIXED_ROUND_DEFS.forEach(function(round) {
+      FIXED_ROUND_DEFS.forEach(function (round) {
         const isBooked = bookedStarts.indexOf(round.start) !== -1;
-        const existingBooking = paperExistingDayBookings.find(function(b) { return b.start_time === round.start; });
+        const existingBooking = paperExistingDayBookings.find(function (b) { return b.start_time === round.start; });
 
         const label = document.createElement("label");
         label.style.display = "flex";
@@ -2633,14 +2779,14 @@
           const cust = existingBooking ? (existingBooking.customer_name || "จองแล้ว") : "มีคิวแล้ว";
           label.innerHTML = '<input type="checkbox" disabled checked style="accent-color: #ef4444; width: 16px; height: 16px;">' +
             '<div style="flex: 1; min-width: 0;">' +
-              '<div style="font-weight: 700; color: #dc2626; font-size: 12px;">' + round.label + '</div>' +
-              '<div style="font-size: 11px; color: #991b1b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">🔒 มีคิวแล้ว: ' + cust + '</div>' +
+            '<div style="font-weight: 700; color: #dc2626; font-size: 12px;">' + round.label + '</div>' +
+            '<div style="font-size: 11px; color: #991b1b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">🔒 มีคิวแล้ว: ' + cust + '</div>' +
             '</div>';
         } else {
           label.innerHTML = '<input type="checkbox" name="paperSlotCheck" value="' + round.start + '" data-end="' + round.end + '" style="width: 16px; height: 16px;" onchange="this.parentElement.style.background = this.checked ? \'#fef3c7\' : \'#ffffff\'; this.parentElement.style.borderColor = this.checked ? \'#f59e0b\' : \'#cbd5e1\';">' +
             '<div>' +
-              '<div style="font-weight: 700; color: #1e293b; font-size: 12px;">' + round.label + '</div>' +
-              '<div style="font-size: 11px; color: #16a34a;">🟢 ว่าง (ติ๊กเลือกรอบนี้)</div>' +
+            '<div style="font-weight: 700; color: #1e293b; font-size: 12px;">' + round.label + '</div>' +
+            '<div style="font-size: 11px; color: #16a34a;">🟢 ว่าง (ติ๊กเลือกรอบนี้)</div>' +
             '</div>';
         }
         container.appendChild(label);
@@ -2649,7 +2795,7 @@
 
     function setAllPaperSlots(check) {
       const checkboxes = document.querySelectorAll('input[name="paperSlotCheck"]:not(:disabled)');
-      checkboxes.forEach(function(cb) {
+      checkboxes.forEach(function (cb) {
         cb.checked = check;
         cb.parentElement.style.background = check ? "#fef3c7" : "#ffffff";
         cb.parentElement.style.borderColor = check ? "#f59e0b" : "#cbd5e1";
@@ -2672,7 +2818,7 @@
         return;
       }
 
-      const slotsToBook = selectedCheckboxes.map(function(cb) {
+      const slotsToBook = selectedCheckboxes.map(function (cb) {
         return {
           start_time: cb.value,
           end_time: cb.getAttribute("data-end") || "10:15",
@@ -2724,7 +2870,7 @@
               });
               const fbData = await fbRes.json();
               if (fbData.success) successCount++;
-            } catch (err) {}
+            } catch (err) { }
           }
 
           if (successCount > 0) {
@@ -2745,4 +2891,5 @@
     }
   </script>
 </body>
+
 </html>
