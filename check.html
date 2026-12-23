@@ -1,9 +1,11 @@
 ﻿<!DOCTYPE html>
 <html lang="th">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ตรวจสอบวันนัดหมาย - คลินิกแพทย์แผนไทย</title>
+  <link rel="icon" type="image/png" href="assets/circlelogo.png">
   <link rel="stylesheet" href="style.css">
   <style>
     .check-hero {
@@ -155,10 +157,25 @@
       border-radius: 20px;
     }
 
-    .status-pill.confirmed { background: #dcfce7; color: #15803d; }
-    .status-pill.arrived { background: #dbeafe; color: #1d4ed8; }
-    .status-pill.completed { background: #e2e8f0; color: #475569; }
-    .status-pill.cancelled { background: #fee2e2; color: #b91c1c; }
+    .status-pill.confirmed {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .status-pill.arrived {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .status-pill.completed {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .status-pill.cancelled {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
 
     .empty-state-box {
       background: #ffffff;
@@ -191,12 +208,14 @@
     }
   </style>
 </head>
+
 <body>
 
   <div class="app-container" style="padding-bottom: 24px;">
     <!-- Header -->
     <header class="check-hero">
-      <div class="check-hero-badge" id="checkShopBadge">🌿 ศูนย์บริการแพทย์แผนไทย</div>
+      <div class="check-hero-badge" id="checkShopBadge">🌿 ศูนย์บริการแพทย์แผนไทย</div> <br>
+      <img src="assets/circlelogo.png" alt="ตารโลโก้บริการแพทย์แผนไทย" width="150" height="150">
       <h1>🔍 ตรวจสอบวันนัดหมาย</h1>
       <p>ค้นหาตารางนัดหมายของคุณด้วยเลขบัตรประชาชน 13 หลัก</p>
     </header>
@@ -208,23 +227,16 @@
           เลขประจำตัวประชาชน 13 หลัก
         </label>
         <div class="id-input-wrap">
-          <input
-            type="tel"
-            id="idCardInput"
-            class="id-input"
-            maxlength="13"
-            inputmode="numeric"
-            placeholder="x-xxxx-xxxxx-xx-x"
-            autocomplete="off"
-            oninput="onIdInputChange(this)"
-          >
+          <input type="tel" id="idCardInput" class="id-input" maxlength="13" inputmode="numeric"
+            placeholder="x-xxxx-xxxxx-xx-x" autocomplete="off" oninput="onIdInputChange(this)">
           <button type="button" id="clearIdBtn" class="clear-btn" onclick="clearIdInput()" title="ล้างค่า">✕</button>
         </div>
         <div class="id-counter">
           <span>พิมพ์เฉพาะตัวเลข 13 หลัก</span>
           <span id="idLengthText">0 / 13 หลัก</span>
         </div>
-        <button type="submit" class="btn btn-primary" id="btnCheck" style="width: 100%; padding: 13px; font-size: 15px;">
+        <button type="submit" class="btn btn-primary" id="btnCheck"
+          style="width: 100%; padding: 13px; font-size: 15px;">
           🔍 ตรวจสอบวันนัดหมาย
         </button>
       </form>
@@ -240,10 +252,12 @@
           สามารถติดต่อเจ้าหน้าที่ศูนย์แพทย์แผนไทยได้โดยตรง
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <a href="tel:055714924" class="btn btn-secondary" style="flex: 1; text-decoration: none; font-size: 13px; padding: 10px; color: #0369a1; border-color: #bae6fd; background: #f0f9ff;">
+          <a href="tel:055714924" class="btn btn-secondary"
+            style="flex: 1; text-decoration: none; font-size: 13px; padding: 10px; color: #0369a1; border-color: #bae6fd; background: #f0f9ff;">
             📞 โทร 055-714-924
           </a>
-          <a href="index.html" class="btn btn-primary" style="flex: 1; text-decoration: none; font-size: 13px; padding: 10px;">
+          <a href="index.html" class="btn btn-primary"
+            style="flex: 1; text-decoration: none; font-size: 13px; padding: 10px;">
             📅 จองคิวใหม่
           </a>
         </div>
@@ -261,9 +275,12 @@
           <li>ระบบจะแสดงวัน เวลา ชื่อบริการ และหมอนวดที่นัดหมายไว้</li>
           <li>กรุณามาถึงศูนย์บริการก่อนเวลานัดหมายอย่างน้อย <b>10 นาที</b></li>
         </ul>
-        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <span>สอบถามโทร: <a href="tel:055714924" style="color: var(--primary); font-weight: 700; text-decoration: none;">055-714-924</a></span>
-          <a href="index.html" style="color: var(--primary); font-weight: 600; text-decoration: none;">ไปหน้าจองคิว ➔</a>
+        <div
+          style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <span>สอบถามโทร: <a href="tel:055714924"
+              style="color: var(--primary); font-weight: 700; text-decoration: none;">055-714-924</a></span>
+          <a href="index.html" style="color: var(--primary); font-weight: 600; text-decoration: none;">ไปหน้าจองคิว
+            ➔</a>
         </div>
       </div>
     </div>
@@ -271,7 +288,8 @@
     <!-- Loading Overlay -->
     <div class="loading-overlay" id="loadingOverlay">
       <div class="spinner"></div>
-      <div style="font-size: 14px; font-weight: 500; color: var(--primary);" id="loadingText">กำลังค้นหาข้อมูลนัดหมาย...</div>
+      <div style="font-size: 14px; font-weight: 500; color: var(--primary);" id="loadingText">กำลังค้นหาข้อมูลนัดหมาย...
+      </div>
     </div>
   </div>
 
@@ -474,4 +492,5 @@
     }
   </script>
 </body>
+
 </html>
