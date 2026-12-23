@@ -1,0 +1,499 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ตรวจสอบวันนัดหมาย - คลินิกแพทย์แผนไทย</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .check-hero {
+      background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+      color: #ffffff;
+      padding: 26px 20px 32px;
+      text-align: center;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 16px rgba(27, 67, 50, 0.2);
+    }
+
+    .check-hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      backdrop-filter: blur(4px);
+    }
+
+    .check-hero h1 {
+      font-size: 20px;
+      margin: 0 0 6px;
+      font-weight: 700;
+    }
+
+    .check-hero p {
+      font-size: 13px;
+      opacity: 0.9;
+      margin: 0;
+    }
+
+    .search-card {
+      background: #ffffff;
+      margin: -18px 16px 18px;
+      padding: 20px 16px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--border);
+      position: relative;
+      z-index: 2;
+    }
+
+    .id-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .id-input {
+      width: 100%;
+      padding: 13px 40px 13px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-align: center;
+      font-family: inherit;
+      color: var(--primary-dark);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .id-input:focus {
+      border-color: var(--primary);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      background: #e2e8f0;
+      color: #475569;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .id-counter {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 6px 2px 14px;
+    }
+
+    .result-section {
+      padding: 0 16px 28px;
+    }
+
+    .patient-banner {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .appt-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .appt-card.upcoming {
+      border-color: #2d6a4f;
+      border-left: 5px solid #2d6a4f;
+    }
+
+    .appt-card.past {
+      opacity: 0.78;
+      background: #f8fafc;
+    }
+
+    .appt-date-highlight {
+      background: #f0fdf4;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .appt-card.past .appt-date-highlight {
+      background: #f1f5f9;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .status-pill.confirmed { background: #dcfce7; color: #15803d; }
+    .status-pill.arrived { background: #dbeafe; color: #1d4ed8; }
+    .status-pill.completed { background: #e2e8f0; color: #475569; }
+    .status-pill.cancelled { background: #fee2e2; color: #b91c1c; }
+
+    .empty-state-box {
+      background: #ffffff;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .help-footer {
+      margin-top: 20px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .section-divider-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container" style="padding-bottom: 24px;">
+    <!-- Header -->
+    <header class="check-hero">
+      <div class="check-hero-badge" id="checkShopBadge">🌿 ศูนย์บริการแพทย์แผนไทย</div>
+      <h1>🔍 ตรวจสอบวันนัดหมาย</h1>
+      <p>ค้นหาตารางนัดหมายของคุณด้วยเลขบัตรประชาชน 13 หลัก</p>
+    </header>
+
+    <!-- Search Box -->
+    <div class="search-card">
+      <form onsubmit="handleSearchSubmit(event)">
+        <label class="form-label" for="idCardInput" style="margin-bottom: 8px; display: block;">
+          เลขประจำตัวประชาชน 13 หลัก
+        </label>
+        <div class="id-input-wrap">
+          <input
+            type="tel"
+            id="idCardInput"
+            class="id-input"
+            maxlength="13"
+            inputmode="numeric"
+            placeholder="x-xxxx-xxxxx-xx-x"
+            autocomplete="off"
+            oninput="onIdInputChange(this)"
+          >
+          <button type="button" id="clearIdBtn" class="clear-btn" onclick="clearIdInput()" title="ล้างค่า">✕</button>
+        </div>
+        <div class="id-counter">
+          <span>พิมพ์เฉพาะตัวเลข 13 หลัก</span>
+          <span id="idLengthText">0 / 13 หลัก</span>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btnCheck" style="width: 100%; padding: 13px; font-size: 15px;">
+          🔍 ตรวจสอบวันนัดหมาย
+        </button>
+      </form>
+    </div>
+
+    <!-- Results Area -->
+    <div class="result-section" id="resultSection" style="display: none;">
+      <div id="resultContent"></div>
+
+      <div class="help-footer">
+        <div style="margin-bottom: 10px;">
+          หากมีข้อสงสัยหรือต้องการเลื่อน/ยกเลิกนัดกระชั้นชิด<br>
+          สามารถติดต่อเจ้าหน้าที่ศูนย์แพทย์แผนไทยได้โดยตรง
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <a href="tel:055714924" class="btn btn-secondary" style="flex: 1; text-decoration: none; font-size: 13px; padding: 10px; color: #0369a1; border-color: #bae6fd; background: #f0f9ff;">
+            📞 โทร 055-714-924
+          </a>
+          <a href="index.html" class="btn btn-primary" style="flex: 1; text-decoration: none; font-size: 13px; padding: 10px;">
+            📅 จองคิวใหม่
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Initial Guide (Before Search) -->
+    <div class="result-section" id="initialGuide">
+      <div class="help-footer" style="margin-top: 4px; text-align: left; padding: 16px;">
+        <div style="font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; font-size: 13px;">
+          📌 คำแนะนำในการตรวจสอบนัดหมาย
+        </div>
+        <ul style="margin: 0; padding-left: 18px; line-height: 1.7;">
+          <li>กรอกเลขประจำตัวประชาชน 13 หลักที่ใช้ลงทะเบียนจองคิวไว้</li>
+          <li>ระบบจะแสดงวัน เวลา ชื่อบริการ และหมอนวดที่นัดหมายไว้</li>
+          <li>กรุณามาถึงศูนย์บริการก่อนเวลานัดหมายอย่างน้อย <b>10 นาที</b></li>
+        </ul>
+        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <span>สอบถามโทร: <a href="tel:055714924" style="color: var(--primary); font-weight: 700; text-decoration: none;">055-714-924</a></span>
+          <a href="index.html" style="color: var(--primary); font-weight: 600; text-decoration: none;">ไปหน้าจองคิว ➔</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+      <div style="font-size: 14px; font-weight: 500; color: var(--primary);" id="loadingText">กำลังค้นหาข้อมูลนัดหมาย...</div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (typeof CONFIG !== "undefined" && CONFIG.SHOP_NAME) {
+        document.getElementById("checkShopBadge").textContent = "🌿 " + CONFIG.SHOP_NAME;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const idParam = params.get("id_card");
+      if (idParam) {
+        const input = document.getElementById("idCardInput");
+        input.value = idParam.replace(/[^0-9]/g, "").slice(0, 13);
+        onIdInputChange(input);
+        if (input.value.length === 13) {
+          searchByIdCard(input.value);
+        }
+      }
+    });
+
+    function onIdInputChange(el) {
+      const digits = el.value.replace(/[^0-9]/g, "").slice(0, 13);
+      if (el.value !== digits) el.value = digits;
+      document.getElementById("idLengthText").textContent = `${digits.length} / 13 หลัก`;
+      document.getElementById("clearIdBtn").style.display = digits.length > 0 ? "flex" : "none";
+    }
+
+    function clearIdInput() {
+      const input = document.getElementById("idCardInput");
+      input.value = "";
+      onIdInputChange(input);
+      document.getElementById("resultSection").style.display = "none";
+      document.getElementById("initialGuide").style.display = "block";
+      input.focus();
+    }
+
+    function handleSearchSubmit(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const idCard = document.getElementById("idCardInput").value.replace(/[^0-9]/g, "");
+      if (idCard.length !== 13) {
+        alert("กรุณากรอกเลขประจำตัวประชาชนให้ครบ 13 หลักครับ");
+        document.getElementById("idCardInput").focus();
+        return;
+      }
+      searchByIdCard(idCard);
+    }
+
+    async function searchByIdCard(idCard) {
+      const loading = document.getElementById("loadingOverlay");
+      const resultSection = document.getElementById("resultSection");
+      const resultContent = document.getElementById("resultContent");
+      const initialGuide = document.getElementById("initialGuide");
+
+      loading.style.display = "flex";
+
+      try {
+        const url = `${CONFIG.API_URL}?action=check_by_id_card&id_card=${encodeURIComponent(idCard)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        initialGuide.style.display = "none";
+        resultSection.style.display = "block";
+
+        if (!data.success) {
+          resultContent.innerHTML = `
+            <div class="empty-state-box" style="border-color: #fca5a5; color: #b91c1c;">
+              <div style="font-size: 32px; margin-bottom: 8px;">⚠️</div>
+              <div style="font-weight: 700;">${escapeHtml(data.error || "ไม่สามารถค้นหาข้อมูลได้")}</div>
+            </div>
+          `;
+          return;
+        }
+
+        const bookings = data.bookings || [];
+        if (bookings.length === 0) {
+          resultContent.innerHTML = `
+            <div class="empty-state-box">
+              <div style="font-size: 40px; margin-bottom: 8px;">📭</div>
+              <div style="font-weight: 700; color: var(--primary-dark); font-size: 15px; margin-bottom: 4px;">
+                ไม่พบประวัติการนัดหมาย
+              </div>
+              <div style="font-size: 13px;">
+                ไม่พบคิวที่ลงทะเบียนด้วยเลขบัตรประชาชน <b>${maskIdCard(idCard)}</b><br>
+                กรุณาตรวจสอบเลขบัตรอีกครั้ง หรือกดจองคิวใหม่ด้านล่างครับ
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+        const upcoming = bookings.filter(b => b.status === "CONFIRMED" && b.date >= todayStr);
+        const others = bookings.filter(b => !(b.status === "CONFIRMED" && b.date >= todayStr));
+
+        upcoming.sort((a, b) => {
+          const cmp = String(a.date).localeCompare(String(b.date));
+          return cmp !== 0 ? cmp : String(a.start_time).localeCompare(String(b.start_time));
+        });
+
+        let html = `
+          <div class="patient-banner">
+            <div>
+              <div style="font-size: 11px; color: #166534;">ผู้รับบริการ</div>
+              <div style="font-weight: 700; font-size: 15px; color: #14532d;">👤 ${escapeHtml(data.customer_name || bookings[0].customer_name || "ผู้รับบริการ")}</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 11px; color: #166534;">คิวที่รอรับบริการ</div>
+              <div style="font-weight: 700; font-size: 16px; color: #15803d;">${upcoming.length} นัด</div>
+            </div>
+          </div>
+        `;
+
+        if (upcoming.length > 0) {
+          html += `<div class="section-divider-label">🟢 นัดหมายที่กำลังจะถึง (${upcoming.length})</div>`;
+          upcoming.forEach(b => {
+            html += renderApptCard(b, true, todayStr);
+          });
+        } else {
+          html += `
+            <div class="empty-state-box" style="padding: 18px; margin-bottom: 12px;">
+              <div style="font-weight: 600; color: var(--primary-dark);">ไม่มีนัดหมายที่กำลังจะถึงในขณะนี้</div>
+            </div>
+          `;
+        }
+
+        if (others.length > 0) {
+          html += `<div class="section-divider-label">📋 ประวัติที่ผ่านมา / ยกเลิกแล้ว (${others.length})</div>`;
+          others.forEach(b => {
+            html += renderApptCard(b, false, todayStr);
+          });
+        }
+
+        resultContent.innerHTML = html;
+      } catch (err) {
+        console.error("Search error:", err);
+        initialGuide.style.display = "none";
+        resultSection.style.display = "block";
+        resultContent.innerHTML = `
+          <div class="empty-state-box" style="border-color: #fca5a5; color: #b91c1c;">
+            <div style="font-size: 32px; margin-bottom: 8px;">⚠️</div>
+            <div style="font-weight: 700;">เกิดข้อผิดพลาดในการเชื่อมต่อระบบ</div>
+            <div style="font-size: 12px; margin-top: 4px;">กรุณาลองใหม่อีกครั้ง หรือโทร 055-714-924</div>
+          </div>
+        `;
+      } finally {
+        loading.style.display = "none";
+      }
+    }
+
+    function renderApptCard(b, isUpcoming, todayStr) {
+      const statusMap = {
+        "CONFIRMED": { text: "ยืนยันนัดแล้ว", cls: "confirmed" },
+        "ARRIVED": { text: "มาถึงคลินิกแล้ว", cls: "arrived" },
+        "COMPLETED": { text: "รับบริการเสร็จสิ้น", cls: "completed" },
+        "CANCELLED": { text: "ยกเลิกแล้ว", cls: "cancelled" },
+        "NO_SHOW": { text: "ไม่ได้มาตามนัด", cls: "cancelled" }
+      };
+      const st = statusMap[b.status] || { text: b.status, cls: "completed" };
+      const isToday = b.date === todayStr;
+
+      return `
+        <div class="appt-card ${isUpcoming ? 'upcoming' : 'past'}">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">รหัส: ${escapeHtml(b.booking_id)}</span>
+            <span class="status-pill ${st.cls}">${st.text}</span>
+          </div>
+
+          <div class="appt-date-highlight">
+            <div>
+              <div style="font-size: 14px; font-weight: 700; color: ${isUpcoming ? '#1b4332' : '#475569'};">
+                📅 ${formatThaiDateWithDay(b.date)} ${isToday && isUpcoming ? '<span style="background:#dc2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px;">วันนี้</span>' : ''}
+              </div>
+              <div style="font-size: 13px; font-weight: 700; color: #b45309; margin-top: 2px;">
+                ⏰ เวลา ${escapeHtml(b.start_time)} - ${escapeHtml(b.end_time)} น.
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size: 14px; font-weight: 700; color: var(--primary-dark); margin-bottom: 4px;">
+            🌿 ${escapeHtml(b.service_name)}
+          </div>
+          <div style="font-size: 13px; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;">
+            <span>💆‍♂️ หมอนวด: <b>${escapeHtml(b.doctor_name)}</b></span>
+            <span>💰 ${Number(b.price || 0).toLocaleString()} บาท</span>
+          </div>
+          ${isUpcoming ? `
+            <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11px; color: #166534;">
+              📍 กรุณามาถึงก่อนเวลานัดหมาย 10 นาที
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function formatThaiDateWithDay(dateStr) {
+      if (!dateStr) return "-";
+      const parts = String(dateStr).split("-").map(Number);
+      if (parts.length !== 3) return dateStr;
+      const [y, m, d] = parts;
+      const dt = new Date(y, m - 1, d);
+      const dayNames = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+      const thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      return `วัน${dayNames[dt.getDay()]}ที่ ${d} ${thaiMonths[m - 1]} ${y + 543}`;
+    }
+
+    function maskIdCard(id) {
+      if (!id || id.length !== 13) return id;
+      return `${id.slice(0, 1)}-xxxx-xxxxx-${id.slice(10, 12)}-${id.slice(12)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+</html>

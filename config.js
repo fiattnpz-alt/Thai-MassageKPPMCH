@@ -8,10 +8,10 @@ const CONFIG = {
 
   // 2. นำ Web App URL ที่ได้จากการ Deploy Google Apps Script มาใส่ที่นี่
   // ตัวอย่าง: "https://script.google.com/macros/s/AKfycb.../exec"
-  API_URL: "https://script.google.com/macros/s/AKfycbxxuehLBmvEtifxwCiXX1Ro47jaJ8jbJzBlTnGfWQAnQUuf6AbREtvNu2Led72QfGmL/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbxzVgKcWyk_wsQL1zES960lSVomkGF7khtuuKOZ5e5T4HpdbDIw2vKjWAP4-AaWTC0_/exec",
 
   // ชื่อร้าน
-  SHOP_NAME: "คลินิกแพทย์แผนไทย & นวดเพื่อสุขภาพ",
+  SHOP_NAME: "[ศูนย์บริการ]แพทย์แผนไทย เทศบาลเมืองกำแพงเพชร",
 
   // ช่วงเวลานัดหมายล่วงหน้าสูงสุด (วัน)
   MAX_ADVANCE_DAYS: 30,
