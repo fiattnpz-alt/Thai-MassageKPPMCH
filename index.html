@@ -140,6 +140,10 @@
             <span class="summary-val" id="summaryDoctor">-</span>
           </div>
           <div class="summary-row">
+            <span class="summary-label">ศูนย์บริการ:</span>
+            <span class="summary-val" id="summaryCenter" style="color: var(--primary); font-weight: 700;">-</span>
+          </div>
+          <div class="summary-row">
             <span class="summary-label">วันที่:</span>
             <span class="summary-val" id="summaryDate">-</span>
           </div>
@@ -198,10 +202,16 @@
         style="background: #ffffff; padding: 24px; border-radius: 20px; width: 85%; max-width: 340px; text-align: center; box-shadow: var(--shadow-md);">
         <div style="font-size: 48px; margin-bottom: 12px;">🎉</div>
         <h3 style="color: var(--primary-dark); font-size: 18px; margin-bottom: 8px;">จองคิวสำเร็จแล้ว!</h3>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
           รหัสจอง: <b id="successBookingId" style="color: var(--primary);">-</b><br>
           ระบบได้ส่งใบยืนยัน (Flex Message) เข้า LINE ของคุณเรียบร้อยแล้ว
         </p>
+        <div id="successCenterBox" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; color: #14532d;">
+          📍 สถานที่รับบริการ: <b id="successCenterName">ศูนย์แพทย์แผนไทย</b>
+        </div>
+        <a id="successMapBtn" href="https://maps.app.goo.gl/eniZXZFf9swfq3YT9" target="_blank" class="btn btn-secondary" style="display: block; width: 100%; margin-bottom: 8px; text-decoration: none; background: #f0f9ff; color: #0369a1; border-color: #bae6fd; font-weight: 700;">
+          🗺️ เปิด GPS นำทาง (Google Maps)
+        </a>
         <button class="btn btn-primary" style="width: 100%;" onclick="closeSuccessAndGoHistory()">ดูคิวของฉัน</button>
       </div>
     </div>

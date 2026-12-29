@@ -739,7 +739,7 @@
             </thead>
             <tbody id="allBookingsTableBody">
               <tr>
-                <td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                <td colspan="10" style="text-align: center; padding: 30px; color: var(--text-muted);">
                   กำลังโหลดรายการจอง...</td>
               </tr>
             </tbody>
@@ -888,7 +888,7 @@
             </thead>
             <tbody id="doctorsTableBody">
               <tr>
-                <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                <td colspan="10" style="text-align: center; color: var(--text-muted); padding: 30px;">
                   กำลังโหลดรายชื่อหมอ...</td>
               </tr>
             </tbody>
@@ -965,6 +965,14 @@
             <input type="time" id="modalDoctorEndTime" class="form-input" value="20:00" style="padding: 6px 8px;">
           </div>
         </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">🏥 ศูนย์ประจำ (จันทร์-ศุกร์) *</label>
+        <select id="modalDoctorCenter" class="form-input">
+          <option value="ศูนย์แพทย์แผนไทย">🏥 ศูนย์แพทย์แผนไทย (เปิดทุกวัน)</option>
+          <option value="ศูนย์ผู้สูงอายุ">🏡 ศูนย์ผู้สูงอายุ (จ.-ศ. / ส.-อา. รวมที่ศูนย์แพทย์แผนไทย)</option>
+        </select>
       </div>
 
       <div class="form-group">
@@ -1437,7 +1445,7 @@
 
     async function loadAllBookingsAdmin() {
       const tbody = document.getElementById("allBookingsTableBody");
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">กำลังโหลดรายการจองทั้งหมด...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 30px; color: var(--text-muted);">กำลังโหลดรายการจองทั้งหมด...</td></tr>`;
 
       try {
         const res = await fetch(`${CONFIG.API_URL}?action=admin_all_bookings`);
@@ -1446,10 +1454,10 @@
           cachedAllBookings = data.bookings || [];
           renderAllBookingsTable(cachedAllBookings);
         } else {
-          tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: red;">เกิดข้อผิดพลาด: ${data.error}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: red;">เกิดข้อผิดพลาด: ${data.error}</td></tr>`;
         }
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: red;">ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: red;">ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้</td></tr>`;
       }
     }
 
@@ -1458,7 +1466,7 @@
       tbody.innerHTML = "";
 
       if (bookings.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">ไม่พบข้อมูลการจอง</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 30px; color: var(--text-muted);">ไม่พบข้อมูลการจอง</td></tr>`;
         return;
       }
 
@@ -2239,7 +2247,7 @@
 
     async function loadAdminDoctors() {
       const tbody = document.getElementById("doctorsTableBody");
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">กำลังโหลดรายชื่อหมอ...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 30px; color: var(--text-muted);">กำลังโหลดรายชื่อหมอ...</td></tr>`;
 
       try {
         if (cachedServices.length === 0) {
@@ -2258,7 +2266,7 @@
           tbody.innerHTML = "";
 
           if (cachedDoctors.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">ยังไม่มีข้อมูลหมอนวดในระบบ กดปุ่ม "➕ เพิ่มหมอนวดใหม่" ด้านบนเพื่อเริ่มเพิ่มหมอ</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 30px; color: var(--text-muted);">ยังไม่มีข้อมูลหมอนวดในระบบ กดปุ่ม "➕ เพิ่มหมอนวดใหม่" ด้านบนเพื่อเริ่มเพิ่มหมอ</td></tr>`;
             return;
           }
 
@@ -2269,6 +2277,7 @@
               <td>💆 <b>${d.name}</b></td>
               <td><span style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 12px;">${d.nickname || '-'}</span></td>
               <td>📞 ${d.phone || '-'}</td>
+              <td><span style="background: ${String(d.center || '').includes('ผู้สูงอายุ') ? '#e0f2fe' : '#dcfce7'}; color: ${String(d.center || '').includes('ผู้สูงอายุ') ? '#0369a1' : '#15803d'}; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; white-space: nowrap;">${d.center || 'ศูนย์แพทย์แผนไทย'}</span></td>
               <td>${formatWorkDaysBadges(d.work_days)}</td>
               <td style="font-size: 12px; color: var(--text-muted);">⏱️ ${d.work_start_time || '10:00'} - ${d.work_end_time || '20:00'}</td>
               <td style="max-width: 240px;">${formatSkillsBadges(d.skills)}</td>
@@ -2293,7 +2302,7 @@
           });
         }
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="9" style="color: red; text-align: center;">เกิดข้อผิดพลาดในการโหลดข้อมูลหมอ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="color: red; text-align: center;">เกิดข้อผิดพลาดในการโหลดข้อมูลหมอ</td></tr>`;
       }
     }
 
@@ -2342,6 +2351,7 @@
       document.getElementById("modalDoctorPhone").value = "";
       document.getElementById("modalDoctorStartTime").value = "10:00";
       document.getElementById("modalDoctorEndTime").value = "20:00";
+      document.getElementById("modalDoctorCenter").value = (cachedDoctors.length < 9) ? "ศูนย์แพทย์แผนไทย" : "ศูนย์ผู้สูงอายุ";
 
       selectAllDoctorDays(true); // Default ทำงานทุกวัน
       await renderDoctorSkillsCheckboxes(cachedServices.map(s => s.service_id)); // Default ทำได้ทุกบริการ
@@ -2360,6 +2370,7 @@
       document.getElementById("modalDoctorPhone").value = doc.phone || "";
       document.getElementById("modalDoctorStartTime").value = doc.work_start_time || "10:00";
       document.getElementById("modalDoctorEndTime").value = doc.work_end_time || "20:00";
+      document.getElementById("modalDoctorCenter").value = doc.center || "ศูนย์แพทย์แผนไทย";
 
       // Set work days checkboxes
       const workDaysArr = String(doc.work_days).split(",").map(s => String(s).trim());
@@ -2386,6 +2397,7 @@
       const phone = document.getElementById("modalDoctorPhone").value.trim();
       const startTime = document.getElementById("modalDoctorStartTime").value || "10:00";
       const endTime = document.getElementById("modalDoctorEndTime").value || "20:00";
+      const center = document.getElementById("modalDoctorCenter").value || "ศูนย์แพทย์แผนไทย";
 
       if (!name) { alert("กรุณากรอกชื่อ-นามสกุลของหมอนวด"); return; }
       if (!nickname) { alert("กรุณากรอกชื่อเล่น/ชื่อเรียกของหมอ"); return; }
@@ -2420,7 +2432,8 @@
             work_days: workDaysStr,
             work_start_time: startTime,
             work_end_time: endTime,
-            skills: skillsStr
+            skills: skillsStr,
+            center: center
           })
         });
         const data = await res.json();

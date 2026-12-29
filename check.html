@@ -457,9 +457,15 @@
             <span>💆‍♂️ หมอนวด: <b>${escapeHtml(b.doctor_name)}</b></span>
             <span>💰 ${Number(b.price || 0).toLocaleString()} บาท</span>
           </div>
+          <div style="margin-top: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #14532d; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+            <span>🏥 <b>${escapeHtml(b.center_name || 'ศูนย์แพทย์แผนไทย')}</b></span>
+            <a href="${escapeHtml(b.map_url || 'https://maps.app.goo.gl/eniZXZFf9swfq3YT9')}" target="_blank" style="background: #0369a1; color: #ffffff; padding: 4px 10px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 700;">
+              📍 GPS นำทาง
+            </a>
+          </div>
           ${isUpcoming ? `
-            <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11px; color: #166534;">
-              📍 กรุณามาถึงก่อนเวลานัดหมาย 10 นาที
+            <div style="margin-top: 8px; font-size: 11px; color: #166534;">
+              ⏱️ กรุณามาถึงก่อนเวลานัดหมาย 10 นาที
             </div>
           ` : ''}
         </div>

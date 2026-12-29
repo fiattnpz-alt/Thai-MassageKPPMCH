@@ -262,6 +262,33 @@ const FIXED_4_ROUNDS = [
   { start_time: "14:30", end_time: "15:45", title: "รอบที่ 4", time_label: "14:30 - 15:45 น." }
 ];
 
+function getDoctorCenterForDate(doc, dateStr) {
+  if (dateStr) {
+    const parts = String(dateStr).split("-").map(Number);
+    if (parts.length === 3) {
+      const dow = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+      if (dow === 0 || dow === 6) return "ศูนย์แพทย์แผนไทย";
+    }
+  }
+  if (doc && doc.center) return doc.center;
+  if (doc) {
+    const idx = doctorsData.findIndex(d => d.doctor_id === doc.doctor_id);
+    if (idx >= 0 && idx < 9) return "ศูนย์แพทย์แผนไทย";
+    if (idx >= 9) return "ศูนย์ผู้สูงอายุ";
+  }
+  return "ศูนย์แพทย์แผนไทย";
+}
+
+function getCenterMapUrl(centerName) {
+  if (typeof CONFIG !== "undefined" && CONFIG.CENTERS) {
+    if (String(centerName || "").includes("ผู้สูงอายุ")) return CONFIG.CENTERS.ELDERLY.map_url;
+    return CONFIG.CENTERS.THAI_MED.map_url;
+  }
+  return String(centerName || "").includes("ผู้สูงอายุ")
+    ? "https://maps.app.goo.gl/w2V4sBR8MUbiMew99"
+    : "https://maps.app.goo.gl/eniZXZFf9swfq3YT9";
+}
+
 function formatThaiDateWithDay(dateStr) {
   if (!dateStr) return "-";
   const [y, m, d] = dateStr.split("-").map(Number);
@@ -582,6 +609,8 @@ function renderDoctorsForSelectedDate() {
 
   // 2. การ์ดหมอแต่ละท่านที่ "ว่างในรอบนี้"
   onDutyDocs.forEach(doc => {
+    const centerName = getDoctorCenterForDate(doc, bookingState.selectedDate);
+    const isElderly = centerName.includes("ผู้สูงอายุ");
     const card = document.createElement("div");
     card.className = `doctor-card ${bookingState.selectedDoctor === doc.doctor_id ? 'selected' : ''}`;
     card.onclick = () => selectDoctor(doc.doctor_id);
@@ -589,6 +618,7 @@ function renderDoctorsForSelectedDate() {
       <div class="doctor-avatar-circle">💆</div>
       <div class="doctor-name-display">${doc.nickname || doc.name}</div>
       <div class="doctor-subtext">เวลา ${doc.work_start_time || '10:00'} - ${doc.work_end_time || '20:00'}</div>
+      <div style="font-size: 10px; margin: 4px 0; color: ${isElderly ? '#0369a1' : '#15803d'}; font-weight: 600;">🏥 ${centerName}</div>
       <span class="doctor-duty-badge on">🟢 ว่างในรอบนี้</span>
     `;
     grid.appendChild(card);
@@ -780,6 +810,19 @@ function renderSummary() {
     if (doc) docText = doc.nickname || doc.name;
   }
   document.getElementById("summaryDoctor").textContent = docText;
+  const sumCenterEl = document.getElementById("summaryCenter");
+  if (sumCenterEl) {
+    let centerDisplay = "ศูนย์แพทย์แผนไทย";
+    if (bookingState.selectedDoctor !== "ANY") {
+      const doc = doctorsData.find(d => d.doctor_id === bookingState.selectedDoctor);
+      centerDisplay = getDoctorCenterForDate(doc, bookingState.selectedDate);
+    } else {
+      const parts = String(bookingState.selectedDate || "").split("-").map(Number);
+      const dow = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]).getDay() : 1;
+      centerDisplay = (dow === 0 || dow === 6) ? "ศูนย์แพทย์แผนไทย" : "ตามศูนย์ประจำหมอที่ว่าง";
+    }
+    sumCenterEl.textContent = centerDisplay;
+  }
   document.getElementById("summaryDate").textContent = formatThaiDateWithDay(bookingState.selectedDate);
   document.getElementById("summaryTime").textContent = `${slot.start_time} - ${slot.end_time || ''} น.`;
   document.getElementById("summaryPrice").textContent = `${Number(srv.price).toLocaleString()} บาท`;
@@ -842,7 +885,7 @@ async function submitBooking() {
     const result = await res.json();
 
     if (result.success) {
-      showSuccessModal(result.booking_id);
+      showSuccessModal(result.booking_id, result.center_name, result.map_url);
     } else {
       alert("ไม่สามารถจองได้: " + (result.error || "กรุณาลองใหม่อีกครั้ง"));
     }
@@ -854,8 +897,14 @@ async function submitBooking() {
   }
 }
 
-function showSuccessModal(bookingId) {
+function showSuccessModal(bookingId, centerName, mapUrl) {
   document.getElementById("successBookingId").textContent = bookingId;
+  const cName = centerName || "ศูนย์แพทย์แผนไทย";
+  const mUrl = mapUrl || getCenterMapUrl(cName);
+  const cEl = document.getElementById("successCenterName");
+  const mEl = document.getElementById("successMapBtn");
+  if (cEl) cEl.textContent = cName;
+  if (mEl) mEl.href = mUrl;
   document.getElementById("successModal").style.display = "flex";
 }
 
@@ -948,8 +997,12 @@ async function loadCustomerBookings() {
           </div>
           <div style="font-weight: 600; margin-bottom: 4px;">${b.service_name}</div>
           <div style="font-size: 13px; color: var(--text-muted);">หมอนวด: ${b.doctor_name}</div>
-          <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
+          <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 6px;">
             📅 ${formatDateThai(b.date)} | ⏰ ${b.start_time} - ${b.end_time} น.
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; font-size: 12px; color: #14532d; gap: 6px;">
+            <span>🏥 <b>${b.center_name || 'ศูนย์แพทย์แผนไทย'}</b></span>
+            <a href="${b.map_url || getCenterMapUrl(b.center_name)}" target="_blank" style="background: #0369a1; color: #ffffff; padding: 3px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 700;">📍 GPS นำทาง</a>
           </div>
           ${reschedNoteHtml}
           ${isConfirmed ? `
