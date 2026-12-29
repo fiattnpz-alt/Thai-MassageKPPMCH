@@ -617,7 +617,7 @@ function renderDoctorsForSelectedDate() {
     card.innerHTML = `
       <div class="doctor-avatar-circle">💆</div>
       <div class="doctor-name-display">${doc.nickname || doc.name}</div>
-      <div class="doctor-subtext">เวลา ${doc.work_start_time || '10:00'} - ${doc.work_end_time || '20:00'}</div>
+
       <div style="font-size: 10px; margin: 4px 0; color: ${isElderly ? '#0369a1' : '#15803d'}; font-weight: 600;">🏥 ${centerName}</div>
       <span class="doctor-duty-badge on">🟢 ว่างในรอบนี้</span>
     `;
