@@ -31,8 +31,7 @@ const CONFIG = {
       name: "ศูนย์ผู้สูงอายุ",
       map_url: "https://maps.app.goo.gl/w2V4sBR8MUbiMew99"
     }
-  }
-
+  },
 
   // วันหยุดราชการไทยอัตโนมัติ (2569-2571) รวมวันชดเชย & วันสำคัญทางศาสนา
   THAI_HOLIDAYS: {
