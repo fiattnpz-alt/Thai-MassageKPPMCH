@@ -580,6 +580,7 @@
       <button class="nav-tab-btn" id="tabBtnAllBookings" onclick="switchAdminTab('all_bookings')">📋
         รายการนัดหมายทั้งหมด (ค้นหา/ลบ)</button>
       <button class="nav-tab-btn" id="tabBtnLeaves" onclick="switchAdminTab('leaves')">🏖️ จัดการวันลาหมอนวด</button>
+      <button class="nav-tab-btn" id="tabBtnHolidays" onclick="switchAdminTab('holidays')">🎌 วันหยุดราชการ/ปิดร้าน</button>
       <button class="nav-tab-btn" id="tabBtnServices" onclick="switchAdminTab('services')">💆‍♀️ จัดการบริการ & ราคา
         (เพิ่ม/ลด/ลบ)</button>
       <button class="nav-tab-btn" id="tabBtnDoctors" onclick="switchAdminTab('doctors')">👨‍⚕️ รายชื่อหมอนวด</button>
@@ -816,6 +817,54 @@
     <!-- ================================================================= -->
     <!-- TAB 4: SERVICES MANAGEMENT (ADD / EDIT / DELETE / TOGGLE) -->
     <!-- ================================================================= -->
+        <!-- ================================================================= -->
+    <!-- TAB 3.5: PUBLIC HOLIDAYS & CLINIC CLOSURES -->
+    <!-- ================================================================= -->
+    <div class="admin-panel" id="tabPanelHolidays">
+      <div class="content-card">
+        <div class="card-header-flex">
+          <div>
+            <h2 class="card-title">🎌 จัดการวันหยุดราชการ & วันปิดให้บริการคลินิก</h2>
+            <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-muted);">
+              ระบบใส่วันหยุดราชการไทย (ปี 2569-2571) ให้อัตโนมัติแล้ว และคุณสามารถเพิ่มวันหยุดพิเศษหรือเปิดบริการในบางวันได้ที่นี่
+            </p>
+          </div>
+        </div>
+
+        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+          <h3 style="font-size: 15px; margin: 0 0 12px 0; color: #991b1b;">➕ เพิ่มวันหยุดพิเศษ / วันปิดปรับปรุงร้าน</h3>
+          <div style="display: grid; grid-template-columns: 200px 1fr 140px; gap: 12px; align-items: flex-end;">
+            <div>
+              <label class="form-label">เลือกวันที่ปิดบริการ:</label>
+              <input type="date" id="holidayDateInput" class="form-input" style="padding: 8px 12px;">
+            </div>
+            <div>
+              <label class="form-label">ชื่อวันหยุด / เหตุผลที่ปิด:</label>
+              <input type="text" id="holidayNameInput" class="form-input" placeholder="เช่น วันหยุดพิเศษ ครม., ปิดอบรมประจำปี" style="padding: 9px 12px;">
+            </div>
+            <button class="btn btn-primary" onclick="addHolidayClick()" style="background: #dc2626; border-color: #dc2626; padding: 10px;">
+              🎌 เพิ่มวันหยุด
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>วันที่</th>
+                <th>ชื่อวันหยุด</th>
+                <th>ประเภท</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="holidaysTableBody">
+              <tr><td colspan="4" style="text-align: center; padding: 30px; color: var(--text-muted);">กำลังโหลดรายการวันหยุด...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
     <div class="admin-panel" id="tabPanelServices">
       <div class="content-card">
         <div class="card-header-flex">
@@ -1282,6 +1331,10 @@
         document.getElementById("tabBtnLeaves").classList.add("active");
         document.getElementById("tabPanelLeaves").classList.add("active");
         loadDoctorLeaves();
+      } else if (tabName === "holidays") {
+        document.getElementById("tabBtnHolidays").classList.add("active");
+        document.getElementById("tabPanelHolidays").classList.add("active");
+        loadAdminHolidays();
       } else if (tabName === "services") {
         document.getElementById("tabBtnServices").classList.add("active");
         document.getElementById("tabPanelServices").classList.add("active");
@@ -2901,6 +2954,90 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "💾 บันทึกล็อกคิวทันที";
+      }
+    }
+
+    // ==========================================
+    // 9. Public Holidays Management
+    // ==========================================
+    async function loadAdminHolidays() {
+      const tbody = document.getElementById("holidaysTableBody");
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 30px; color: var(--text-muted);">กำลังโหลดรายการวันหยุด...</td></tr>';
+
+      try {
+        const res = await fetch(`${CONFIG.API_URL}?action=admin_get_holidays`);
+        const data = await res.json();
+        if (data.success) {
+          if (data.holidays_map) {
+            try { localStorage.setItem("CLINIC_HOLIDAYS_MAP", JSON.stringify(data.holidays_map)); } catch (e) {}
+          }
+          const list = data.holidays || [];
+          if (list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 30px;">ยังไม่มีรายการวันหยุด</td></tr>';
+            return;
+          }
+          tbody.innerHTML = "";
+          list.forEach(h => {
+            const tr = document.createElement("tr");
+            const isCustom = h.source === "CUSTOM";
+            tr.innerHTML = `
+              <td><b>${formatThaiDateWithDay(h.date)}</b> <small style="color: var(--text-muted);">(${h.date})</small></td>
+              <td>🎌 <b>${h.name}</b></td>
+              <td><span style="background: ${isCustom ? '#fef3c7' : '#fee2e2'}; color: ${isCustom ? '#b45309' : '#b91c1c'}; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700;">${isCustom ? 'แอดมินเพิ่มเอง' : 'วันหยุดราชการอัตโนมัติ'}</span></td>
+              <td>
+                <button class="btn-delete-booking" style="padding: 5px 10px; font-size: 12px;" onclick="removeHolidayClick('${h.date}', '${h.name}')">
+                  🗑️ ลบ / เปิดบริการ
+                </button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: red;">ไม่สามารถโหลดข้อมูลวันหยุดได้</td></tr>';
+      }
+    }
+
+    async function addHolidayClick() {
+      const dateVal = document.getElementById("holidayDateInput").value;
+      const nameVal = document.getElementById("holidayNameInput").value.trim();
+      if (!dateVal) { alert("กรุณาเลือกวันที่"); return; }
+      if (!nameVal) { alert("กรุณากรอกชื่อวันหยุดหรือเหตุผลที่ปิด"); return; }
+
+      try {
+        const res = await fetch(CONFIG.API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "add_holiday", date: dateVal, name: nameVal })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`✅ บันทึกวันหยุด "${nameVal}" วันที่ ${dateVal} เรียบร้อยแล้ว`);
+          document.getElementById("holidayNameInput").value = "";
+          loadAdminHolidays();
+        } else {
+          alert("เกิดข้อผิดพลาด: " + (data.error || ""));
+        }
+      } catch (e) {
+        alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
+      }
+    }
+
+    async function removeHolidayClick(dateStr, name) {
+      if (!confirm(`ต้องการลบวันหยุด "${name}" (${dateStr}) เพื่อเปิดให้คนไข้จองคิวในวันนี้ใช่หรือไม่?`)) return;
+      try {
+        const res = await fetch(CONFIG.API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "remove_holiday", date: dateStr })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("อัปเดตเรียบร้อยแล้ว");
+          loadAdminHolidays();
+        } else {
+          alert("เกิดข้อผิดพลาด: " + (data.error || ""));
+        }
+      } catch (e) {
+        alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
       }
     }
   </script>

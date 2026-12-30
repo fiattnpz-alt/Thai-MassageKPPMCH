@@ -26,6 +26,17 @@ let doctorsData = [];
 let activeSlots = [];
 let monthlyRosterCache = {};
 let doctorLeavesData = [];
+let holidaysMap = (typeof CONFIG !== "undefined" && CONFIG.THAI_HOLIDAYS) ? Object.assign({}, CONFIG.THAI_HOLIDAYS) : {};
+
+function syncHolidaysFromStorage() {
+  try {
+    const stored = JSON.parse(localStorage.getItem("CLINIC_HOLIDAYS_MAP") || "null");
+    if (stored && typeof stored === "object") {
+      holidaysMap = Object.assign({}, holidaysMap, stored);
+    }
+  } catch (e) {}
+}
+syncHolidaysFromStorage();
 
 // ==========================================================================
 // 1. เริ่มต้นระบบเมื่อเปิดหน้าเว็บ
@@ -68,7 +79,17 @@ function initDateLimits() {
   const mm = String(today.getMonth() + 1).padStart(2, "0");
   const dd = String(today.getDate()).padStart(2, "0");
   const minDate = `${yyyy}-${mm}-${dd}`;
-  bookingState.selectedDate = minDate;
+  let initDt = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let initDateStr = minDate;
+  for (let i = 0; i < 15; i++) {
+    const checkStr = `${initDt.getFullYear()}-${String(initDt.getMonth() + 1).padStart(2, "0")}-${String(initDt.getDate()).padStart(2, "0")}`;
+    if (!holidaysMap[checkStr]) {
+      initDateStr = checkStr;
+      break;
+    }
+    initDt.setDate(initDt.getDate() + 1);
+  }
+  bookingState.selectedDate = initDateStr;
   calViewingMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 }
 
@@ -130,6 +151,10 @@ async function loadInitialData() {
       doctorsData = data.doctors || [];
       if (data.current_roster) Object.assign(monthlyRosterCache, data.current_roster);
       if (data.next_roster) Object.assign(monthlyRosterCache, data.next_roster);
+      if (data.holidays && typeof data.holidays === "object") {
+        holidaysMap = Object.assign({}, data.holidays);
+        try { localStorage.setItem("CLINIC_HOLIDAYS_MAP", JSON.stringify(holidaysMap)); } catch (e) {}
+      }
 
       // ดึงตารางเวรที่จัดไว้ใน LocalStorage มารวมด้วยทันที
       try {
@@ -337,9 +362,15 @@ function renderCalendar() {
     cell.textContent = day;
 
     const isPast = dayStr < todayStr;
+    const holidayName = holidaysMap[dayStr];
 
     if (isPast) {
       cell.classList.add("disabled");
+    } else if (holidayName) {
+      cell.classList.add("holiday");
+      cell.title = holidayName;
+      cell.innerHTML = `<span>${day}</span><span style="font-size: 8px; line-height: 1; font-weight: 700;">หยุด</span>`;
+      cell.onclick = () => alert(`🚫 คลินิกปิดบริการในวันหยุด\nวันที่ ${formatThaiDateWithDay(dayStr)}\n(${holidayName})\n\nกรุณาเลือกวันเปิดทำการอื่นครับ`);
     } else {
       if (dayStr === todayStr) cell.classList.add("today");
       if (dayStr === bookingState.selectedDate) cell.classList.add("selected");
@@ -347,6 +378,26 @@ function renderCalendar() {
     }
 
     grid.appendChild(cell);
+  }
+
+  const legendEl = document.getElementById("calHolidayLegend");
+  if (legendEl) {
+    const monthPrefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
+    const monthHolidays = Object.keys(holidaysMap)
+      .filter(d => d.startsWith(monthPrefix))
+      .sort()
+      .map(d => {
+        const dayNum = parseInt(d.slice(8, 10), 10);
+        return `<b>${dayNum} ${thaiMonthsFull[m]}</b>: ${holidaysMap[d]}`;
+      });
+    if (monthHolidays.length > 0) {
+      legendEl.className = "holiday-month-banner";
+      legendEl.style.display = "block";
+      legendEl.innerHTML = `🎌 <b>วันหยุดคลินิกประจำเดือนนี้ (ปิดบริการ):</b><br>${monthHolidays.join(" &nbsp;|&nbsp; ")}`;
+    } else {
+      legendEl.style.display = "none";
+      legendEl.innerHTML = "";
+    }
   }
 }
 
@@ -379,6 +430,17 @@ async function loadAvailableSlots() {
   container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 20px; color: var(--text-muted);">กำลังตรวจสอบรอบเวลา...</div>`;
 
   const dateVal = bookingState.selectedDate;
+  if (holidaysMap[dateVal]) {
+    container.innerHTML = `
+      <div style="grid-column: 1/-1; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 18px; border-radius: 10px; text-align: center; font-size: 13px;">
+        🚫 <b>คลินิกปิดบริการในวันหยุดราชการ</b><br>
+        (${holidaysMap[dateVal]})<br>
+        <span style="font-size: 12px;">กรุณาจิ้มเลือกวันอื่นในปฏิทินด้านบนครับ</span>
+      </div>
+    `;
+    document.getElementById("btnNext").disabled = true;
+    return;
+  }
   const monthStr = dateVal.slice(0, 7);
 
   // 1. ตรวจสอบตารางเวร และ วันลา จาก LocalStorage ก่อนเป็นอันดับแรก
@@ -1173,6 +1235,10 @@ async function loadRescheduleSlots() {
     return;
   }
 
+  if (holidaysMap[newDate]) {
+    grid.innerHTML = `<div style="grid-column: span 2; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 12px; font-size: 12px; text-align: center;">🚫 <b>คลินิกปิดบริการวันหยุด</b><br>(${holidaysMap[newDate]})<br>กรุณาเลือกวันอื่นครับ</div>`;
+    return;
+  }
   grid.innerHTML = `<div style="grid-column: span 2; font-size: 12px; color: var(--text-muted); text-align: center; padding: 12px;">กำลังตรวจสอบรอบว่าง...</div>`;
 
   try {

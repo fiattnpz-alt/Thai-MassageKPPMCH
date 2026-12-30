@@ -774,3 +774,26 @@ body {
   background: #fee2e2;
   color: #b91c1c;
 }
+
+/* Holiday Day Cell in Calendar */
+.cal-day-cell.holiday {
+  background: #fef2f2 !important;
+  border-color: #fca5a5 !important;
+  color: #dc2626 !important;
+  cursor: not-allowed;
+}
+
+.cal-day-cell.holiday:hover {
+  background: #fee2e2 !important;
+}
+
+.holiday-month-banner {
+  margin-top: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
